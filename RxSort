@@ -1,0 +1,2725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>RxSort — Pharmacy Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Barlow+Condensed:wght@400;600;700;800&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0b1f47;
+  --navy-mid: #15336e;
+  --blue: #1d5fcc;
+  --orange: #f96a00;
+  --orange-warm: #ff8c3a;
+  --orange-pale: #fff3eb;
+  --white: #ffffff;
+  --cream: #fafbff;
+  --slate: #e8edf7;
+  --muted: #8896b3;
+  --correct: #0f7a3c;
+  --correct-bg: #e8f7ef;
+  --wrong: #c0210f;
+  --wrong-bg: #fdecea;
+  --gold: #f5c518;
+  --silver: #b0b8c8;
+  --bronze: #cd7f32;
+  --match-a: #1d5fcc;
+  --match-b: #7c3aed;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+body{font-family:'Barlow',sans-serif;background:var(--cream);color:var(--navy);min-height:100dvh;overflow-x:hidden;}
+
+/* ══ SCREENS ══════════════════════════════════════════════ */
+.screen{display:none;flex-direction:column;min-height:100dvh;}
+.screen.active{display:flex;}
+
+/* ══ HOME SCREEN ══════════════════════════════════════════ */
+#homeScreen{
+  background:var(--navy);
+  align-items:stretch;
+  justify-content:flex-start;
+  padding:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+/* ── Hero bar ── */
+.home-hero{
+  background:linear-gradient(170deg,#122060 0%,#0b1f47 55%,#091a3e 100%);
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  padding:max(36px,env(safe-area-inset-top,36px)) 22px 22px;
+  display:flex;align-items:center;gap:15px;
+  flex-shrink:0;
+}
+.home-badge{
+  width:48px;height:48px;flex-shrink:0;
+  background:var(--orange);border-radius:13px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Playfair Display',serif;font-weight:900;font-size:1.25rem;
+  color:white;letter-spacing:-1px;
+  box-shadow:0 5px 18px rgba(249,106,0,0.5);
+}
+.home-hero-text{flex:1;}
+.home-title{font-family:'Playfair Display',serif;font-weight:900;font-size:1.75rem;color:white;line-height:1;margin-bottom:3px;}
+.home-sub{font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;color:var(--muted);letter-spacing:3px;text-transform:uppercase;}
+
+/* ── Scrollable content wrapper ── */
+.home-content{
+  width:100%;max-width:480px;
+  margin:0 auto;
+  padding:22px 18px 28px;
+  display:flex;flex-direction:column;
+}
+
+/* ── Sections ── */
+.home-section{margin-bottom:22px;}
+.home-section--last{margin-bottom:0;}
+.home-section-label{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:0.57rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);
+  margin-bottom:11px;
+  display:flex;align-items:center;gap:9px;
+}
+.home-section-label::after{content:'';flex:1;height:1px;background:rgba(255,255,255,0.07);}
+
+/* ── Mode cards ── */
+.mode-cards{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.mode-card{
+  background:rgba(255,255,255,0.045);
+  border:1.5px solid rgba(255,255,255,0.09);
+  border-radius:13px;
+  padding:15px 13px 13px;
+  cursor:pointer;transition:border-color 0.18s,background 0.18s,box-shadow 0.18s;
+  -webkit-tap-highlight-color:transparent;
+  display:flex;flex-direction:column;align-items:flex-start;
+  position:relative;
+}
+.mode-card:active{opacity:0.85;}
+.mode-card.active{
+  border-color:var(--orange);
+  background:rgba(249,106,0,0.11);
+  box-shadow:0 0 0 3px rgba(249,106,0,0.16);
+}
+.mode-card.active .mode-card-check{opacity:1;}
+.mode-card-check{
+  position:absolute;top:9px;right:11px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--orange);
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.55rem;color:white;font-weight:700;
+  opacity:0;transition:opacity 0.18s;
+}
+.mode-card--wide{
+  grid-column:1/-1;
+  flex-direction:row;align-items:center;
+  gap:14px;padding:13px 15px;
+}
+.mode-card--wide .mode-card-icon{margin-bottom:0;font-size:1.6rem;}
+.mode-card-icon{font-size:1.35rem;margin-bottom:8px;line-height:1;flex-shrink:0;}
+.mode-card-title{
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  font-size:0.8rem;letter-spacing:0.8px;text-transform:uppercase;
+  color:white;margin-bottom:3px;line-height:1.15;
+}
+.mode-card-desc{font-size:0.65rem;color:rgba(136,150,179,0.8);line-height:1.45;}
+
+/* ── Options config card ── */
+.home-config{
+  background:rgba(255,255,255,0.035);
+  border:1.5px solid rgba(255,255,255,0.09);
+  border-radius:13px;
+  padding:15px 15px 14px;
+}
+.home-config-label{
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:0.57rem;letter-spacing:2.5px;text-transform:uppercase;color:var(--muted);
+  margin-bottom:8px;
+}
+.home-config-divider{height:1px;background:rgba(255,255,255,0.07);margin:13px 0;}
+.home-config-tip{
+  display:flex;align-items:flex-start;gap:9px;
+  margin-top:12px;
+  background:rgba(249,106,0,0.09);
+  border:1px solid rgba(249,106,0,0.22);
+  border-radius:9px;padding:10px 12px;
+  font-size:0.7rem;color:rgba(255,255,255,0.5);line-height:1.55;
+}
+.home-config-tip span:first-child{flex-shrink:0;font-size:0.85rem;margin-top:1px;}
+
+/* Category picker button */
+.cat-picker-btn{
+  width:100%;padding:11px 13px;
+  background:rgba(255,255,255,0.07);
+  border:1.5px solid rgba(255,255,255,0.12);
+  color:rgba(255,255,255,0.85);border-radius:9px;
+  font-family:'Barlow',sans-serif;font-size:0.86rem;font-weight:500;
+  text-align:left;cursor:pointer;transition:background 0.15s,border-color 0.15s;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.cat-picker-btn::after{content:'▾';color:var(--muted);font-size:0.72rem;margin-left:6px;}
+.cat-picker-btn:active{background:rgba(255,255,255,0.1);}
+
+/* Segment tiles */
+.card-mode-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.card-mode-tile{background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.09);border-radius:8px;padding:9px 4px;text-align:center;cursor:pointer;transition:all 0.15s;}
+.card-mode-tile.active{background:rgba(249,106,0,0.16);border-color:var(--orange);}
+.card-mode-tile span{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.68rem;letter-spacing:0.5px;color:white;}
+.match-size-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}
+.match-size-row.four{grid-template-columns:repeat(4,1fr);}
+.match-size-tile{background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.09);border-radius:8px;padding:9px 4px;text-align:center;cursor:pointer;transition:all 0.15s;}
+.match-size-tile.active{background:rgba(249,106,0,0.16);border-color:var(--orange);}
+.match-size-tile span{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.68rem;letter-spacing:0.5px;color:white;}
+
+/* sel-count badge */
+.sel-count{
+  background:rgba(249,106,0,0.22);color:var(--orange);
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:0.6rem;letter-spacing:1px;
+  padding:2px 6px;border-radius:8px;
+  margin-left:5px;vertical-align:middle;
+}
+
+/* Start button */
+.big-btn{
+  width:100%;padding:16px;
+  background:var(--orange);
+  color:white;border:none;border-radius:13px;
+  font-family:'Barlow Condensed',sans-serif;font-weight:800;
+  font-size:1rem;letter-spacing:2px;text-transform:uppercase;
+  cursor:pointer;
+  box-shadow:0 6px 22px rgba(249,106,0,0.4);
+  transition:all 0.15s;
+  margin-bottom:10px;
+}
+.big-btn:active{transform:scale(0.97);box-shadow:0 3px 10px rgba(249,106,0,0.3);}
+
+/* Utility row */
+.home-util-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.util-btn{
+  padding:13px 8px;
+  background:rgba(255,255,255,0.045);
+  border:1.5px solid rgba(255,255,255,0.09);
+  border-radius:12px;color:rgba(255,255,255,0.65);
+  font-family:'Barlow Condensed',sans-serif;font-weight:700;
+  font-size:0.76rem;letter-spacing:0.5px;
+  cursor:pointer;transition:all 0.15s;text-align:center;
+}
+.util-btn:active{opacity:0.7;}
+.util-btn .util-icon{display:block;font-size:1.05rem;margin-bottom:4px;}
+
+/* Legacy secondary-btn (quiz screens) */
+.secondary-btn{width:100%;max-width:400px;padding:13px;background:transparent;color:var(--muted);border:1.5px solid rgba(255,255,255,0.12);border-radius:14px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.88rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.15s;}
+.secondary-btn:active{opacity:0.7;}
+
+
+/* ══ SHARED QUIZ HEADER ═══════════════════════════════════ */
+.quiz-header{background:var(--navy);padding:12px 16px 10px;padding-top:max(12px,env(safe-area-inset-top,12px));position:sticky;top:0;z-index:50;flex-shrink:0;}
+.quiz-header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.back-btn{background:rgba(255,255,255,0.1);border:none;color:white;width:34px;height:34px;border-radius:9px;font-size:1rem;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+.qh-info{margin-left:10px;flex:1;}
+.qh-cat{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.qh-mode-tag{display:inline-block;background:rgba(249,106,0,0.2);color:var(--orange);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.6rem;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border-radius:4px;margin-top:2px;}
+.timer-pill{background:rgba(255,255,255,0.08);border-radius:20px;padding:5px 12px;display:flex;align-items:center;gap:5px;}
+.timer-num{font-family:'Playfair Display',serif;font-weight:900;font-size:1.05rem;color:white;min-width:38px;text-align:right;transition:color 0.3s;}
+.timer-num.warning{color:var(--gold);}
+.timer-num.danger{color:#ff4444;animation:tpulse 0.5s infinite alternate;}
+@keyframes tpulse{to{opacity:0.45;}}
+.quiz-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.qs-item{background:rgba(255,255,255,0.06);border-radius:7px;padding:5px 3px;text-align:center;}
+.qs-num{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:var(--orange);line-height:1;}
+.qs-num.pts{color:var(--gold);}
+.qs-lbl{font-size:0.5rem;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;margin-top:1px;}
+.qz-progress{height:3px;background:rgba(255,255,255,0.08);flex-shrink:0;}
+.qz-progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--orange));transition:width 0.5s ease;}
+
+/* ══ SORT SCREEN ══════════════════════════════════════════ */
+#sortScreen{background:var(--cream);}
+.sort-body{display:flex;flex-direction:column;flex:1;overflow:hidden;}
+.bank-section{background:var(--white);border-bottom:2px solid var(--slate);flex-shrink:0;}
+.bank-head{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;border-bottom:1px solid var(--slate);}
+.bank-title{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.6rem;letter-spacing:3px;text-transform:uppercase;color:var(--navy);}
+.bank-badge{background:var(--navy);color:white;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.68rem;padding:2px 7px;border-radius:20px;}
+.bank-scroll-h{display:flex;gap:7px;padding:8px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.bank-scroll-h::-webkit-scrollbar{display:none;}
+.bank-empty{padding:12px;font-size:0.8rem;color:var(--muted);font-style:italic;text-align:center;width:100%;}
+.drug-card{background:var(--cream);border:1.5px solid var(--slate);border-radius:10px;padding:8px 12px;flex-shrink:0;cursor:pointer;user-select:none;transition:all 0.15s;max-width:170px;}
+.drug-card.selected{border-color:var(--orange);background:var(--orange-pale);box-shadow:0 0 0 3px rgba(249,106,0,0.2);transform:scale(1.03);}
+.drug-card.multi-selected{border-color:var(--blue);background:#eef3ff;box-shadow:0 0 0 2px rgba(29,95,204,0.25);}
+.drug-card .multi-check{position:absolute;top:5px;right:6px;width:18px;height:18px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;color:white;font-size:0.65rem;font-weight:700;}
+.drug-card{position:relative;}
+
+/* Multi-select count badge in bank header */
+.multisel-badge{background:var(--blue);color:white;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.65rem;padding:2px 7px;border-radius:10px;margin-left:6px;display:none;}
+.multisel-badge.show{display:inline;}
+
+/* Ultimate mode card types */
+.drug-card.ult-brand{border-left:3px solid var(--match-a);}
+.drug-card.ult-generic{border-left:3px solid var(--match-b);}
+.dc-type-tag{font-family:'Barlow Condensed',sans-serif;font-size:0.52rem;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-bottom:2px;}
+.ult-brand .dc-type-tag{color:var(--match-a);}
+.ult-generic .dc-type-tag{color:var(--match-b);}
+
+/* Ultimate placed cards */
+.placed.ult-brand{border-left:3px solid var(--match-a);}
+.placed.ult-generic{border-left:3px solid var(--match-b);}
+.dc-brand{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.87rem;color:var(--navy);white-space:nowrap;line-height:1.25;}
+.dc-div{height:1px;background:var(--slate);margin:3px 0;}
+.dc-generic{font-size:0.67rem;color:var(--muted);font-style:italic;white-space:nowrap;}
+.cats-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 12px 100px;}
+.cat-block{background:var(--white);border:1.5px solid var(--slate);border-radius:13px;overflow:hidden;margin-bottom:9px;transition:border-color 0.15s,box-shadow 0.15s;}
+.cat-block.targeted{border-color:var(--orange);box-shadow:0 0 0 3px rgba(249,106,0,0.15);}
+.cat-bar{display:flex;align-items:center;background:var(--navy);}
+.cat-accent{width:4px;align-self:stretch;background:var(--orange);flex-shrink:0;}
+.cat-bar-content{display:flex;align-items:center;gap:9px;padding:10px 13px;flex:1;}
+.cat-emoji{font-size:1rem;flex-shrink:0;}
+.cat-text{flex:1;min-width:0;}
+.cat-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.87rem;letter-spacing:0.8px;text-transform:uppercase;color:white;line-height:1.2;}
+.cat-sub{font-size:0.58rem;color:rgba(255,255,255,0.4);margin-top:1px;}
+.cat-right{display:flex;align-items:center;gap:7px;flex-shrink:0;}
+.cat-tally{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.88rem;color:var(--orange);}
+.cat-prog-wrap{width:34px;height:3px;background:rgba(255,255,255,0.12);border-radius:3px;overflow:hidden;}
+.cat-prog-fill{height:100%;background:var(--orange);border-radius:3px;transition:width 0.4s;}
+.drop-zone{min-height:52px;padding:7px 9px;display:flex;flex-wrap:wrap;gap:5px;align-content:flex-start;background:var(--cream);position:relative;transition:background 0.15s;}
+.cat-block.targeted .drop-zone{background:var(--orange-pale);}
+.drop-zone.empty::after{content:'Tap a card, then tap here';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:0.7rem;color:rgba(11,31,71,0.22);font-style:italic;pointer-events:none;}
+.placed{background:var(--white);border:1.5px solid var(--slate);border-radius:7px;padding:5px 9px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.8rem;color:var(--navy);cursor:pointer;transition:all 0.15s;line-height:1.25;}
+.placed.correct{background:var(--correct-bg);border-color:var(--correct);color:var(--correct);cursor:default;}
+.placed.wrong{background:var(--wrong-bg);border-color:var(--wrong);color:var(--wrong);animation:shake 0.4s ease;}
+.placed-sep{display:block;height:1px;background:currentColor;opacity:0.18;margin:3px 0;}
+.placed-generic{display:block;font-size:0.61rem;font-weight:400;font-style:italic;opacity:0.7;}
+@keyframes shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-5px)}45%{transform:translateX(4px)}65%{transform:translateX(-3px)}85%{transform:translateX(2px)}}
+
+/* ══ MATCH SCREEN ════════════════════════════════════════ */
+#matchScreen{background:var(--cream);}
+
+.match-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 14px 110px;}
+
+.match-intro{text-align:center;padding:12px 16px 16px;background:rgba(11,31,71,0.04);border-radius:12px;margin-bottom:14px;}
+.match-intro-text{font-size:0.82rem;color:var(--muted);line-height:1.5;}
+.match-intro strong{color:var(--navy);}
+
+/* Match progress */
+.match-progress-text{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);text-align:center;margin-bottom:10px;}
+
+/* The two-column card grid */
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+
+.match-card{background:var(--white);border:2px solid var(--slate);border-radius:12px;padding:12px 10px;text-align:center;cursor:pointer;user-select:none;transition:all 0.18s;-webkit-tap-highlight-color:transparent;position:relative;min-height:56px;display:flex;align-items:center;justify-content:center;}
+.match-card:active{transform:scale(0.96);}
+
+.match-card.selected{border-color:var(--orange);background:var(--orange-pale);box-shadow:0 0 0 3px rgba(249,106,0,0.2);transform:scale(1.02);}
+.match-card.matched{background:var(--correct-bg);border-color:var(--correct);cursor:default;opacity:0.7;}
+.match-card.matched .mc-text{color:var(--correct);}
+.match-card.wrong-flash{background:var(--wrong-bg);border-color:var(--wrong);animation:shake 0.4s ease;}
+.match-card.hint-flash{animation:hintPulse 0.5s ease;}
+@keyframes hintPulse{0%,100%{box-shadow:none;}50%{box-shadow:0 0 0 5px rgba(249,106,0,0.4);}}
+
+.mc-text{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.85rem;color:var(--navy);line-height:1.3;}
+
+/* ══ MISSED DRUGS REVIEW SCREEN ══════════════════════════ */
+#reviewScreen{background:var(--cream);}
+.review-header{background:var(--navy);padding:14px 16px 14px;padding-top:max(14px,env(safe-area-inset-top,14px));flex-shrink:0;}
+.review-header-top{display:flex;align-items:center;gap:10px;margin-bottom:4px;}
+.review-title{font-family:'Playfair Display',serif;font-weight:900;font-size:1.3rem;color:white;}
+.review-sub{font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.review-body{flex:1;overflow-y:auto;padding:14px 14px 100px;}
+.review-section-label{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:16px 0 8px;display:flex;align-items:center;gap:8px;}
+.review-section-label::after{content:'';flex:1;height:1px;background:var(--slate);}
+.review-empty{text-align:center;padding:48px 20px;color:var(--correct);font-size:1rem;font-family:'Barlow Condensed',sans-serif;font-weight:700;letter-spacing:1px;}
+.review-empty-icon{font-size:2.8rem;display:block;margin-bottom:10px;}
+.missed-card{background:var(--white);border:1.5px solid var(--wrong);border-radius:12px;padding:14px 16px;margin-bottom:8px;position:relative;}
+.missed-card-brand{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;color:var(--navy);margin-bottom:3px;}
+.missed-card-arrow{font-size:0.7rem;color:var(--muted);margin-bottom:2px;}
+.missed-card-generic{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.9rem;color:var(--correct);}
+.missed-card-cat{font-size:0.68rem;color:var(--correct);margin-top:8px;font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px;background:var(--correct-bg);padding:4px 8px;border-radius:6px;display:inline-block;}
+.missed-card .wrong-label{position:absolute;top:10px;right:12px;background:var(--wrong-bg);color:var(--wrong);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.58rem;letter-spacing:1.5px;text-transform:uppercase;padding:2px 7px;border-radius:4px;}
+.review-float{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--slate);padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom,10px));display:flex;gap:8px;z-index:40;}
+
+/* Match section headers */
+.match-section-header{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin:14px 0 8px;display:flex;align-items:center;gap:8px;}
+.match-section-header::after{content:'';flex:1;height:1px;background:var(--slate);}
+
+/* ══ FLOAT BAR ════════════════════════════════════════════ */
+.float-bar{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--slate);padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom,10px));display:flex;gap:8px;z-index:40;box-shadow:0 -4px 20px rgba(11,31,71,0.08);}
+.fb-btn{flex:1;padding:13px;border:none;border-radius:11px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.85rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.15s;}
+.fb-btn:active{transform:scale(0.97);}
+.fb-check{background:var(--navy);color:white;}
+.fb-reveal{background:var(--slate);color:var(--navy);}
+.fb-board{background:var(--gold);color:var(--navy);}
+.fb-hint{background:rgba(249,106,0,0.12);color:var(--orange);border:1.5px solid rgba(249,106,0,0.3);}
+
+/* ══ LEADERBOARD SCREEN ═══════════════════════════════════ */
+#lbScreen{background:var(--cream);}
+.lb-header{background:var(--navy);padding:14px 16px 12px;padding-top:max(14px,env(safe-area-inset-top,14px));flex-shrink:0;}
+.lb-header-top{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.lb-title-wrap{flex:1;}
+.lb-title{font-family:'Playfair Display',serif;font-weight:900;font-size:1.35rem;color:white;}
+.lb-sub{font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:1px;}
+
+/* Tab switcher inside lb */
+.lb-tabs{display:flex;background:rgba(255,255,255,0.08);border-radius:10px;padding:3px;gap:3px;margin-bottom:10px;}
+.lb-tab{flex:1;padding:7px;text-align:center;border:none;background:transparent;border-radius:7px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.lb-tab.active{background:var(--orange);color:white;}
+
+.lb-filter{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;}
+.lb-filter::-webkit-scrollbar{display:none;}
+.lb-filter-btn{padding:5px 12px;border-radius:20px;border:1.5px solid rgba(255,255,255,0.15);background:transparent;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:0.72rem;letter-spacing:0.5px;cursor:pointer;color:var(--muted);transition:all 0.15s;white-space:nowrap;flex-shrink:0;}
+.lb-filter-btn.active{background:var(--orange);border-color:var(--orange);color:white;}
+
+.lb-body{flex:1;overflow-y:auto;padding:12px 14px 100px;}
+.lb-empty{text-align:center;color:var(--muted);font-size:0.9rem;padding:50px 20px;font-style:italic;}
+.lb-row{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;margin-bottom:7px;border:1.5px solid var(--slate);background:var(--white);}
+.lb-row.gold-row{border-color:var(--gold);background:#fffbea;}
+.lb-row.silver-row{border-color:var(--silver);background:#f5f7fa;}
+.lb-row.bronze-row{border-color:var(--bronze);background:#fdf5f0;}
+.lb-row.highlight{border-color:var(--orange);background:var(--orange-pale);}
+.lb-rank{font-family:'Playfair Display',serif;font-weight:900;font-size:1.25rem;width:30px;text-align:center;flex-shrink:0;}
+.lb-rank.other{font-family:'Barlow Condensed',sans-serif;font-size:0.88rem;font-weight:700;color:var(--muted);}
+.lb-info{flex:1;min-width:0;}
+.lb-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:1rem;color:var(--navy);}
+.lb-meta{font-size:0.6rem;color:var(--muted);margin-top:2px;line-height:1.4;}
+.lb-score-col{text-align:right;flex-shrink:0;}
+.lb-pts{font-family:'Playfair Display',serif;font-weight:900;font-size:1.15rem;color:var(--orange);line-height:1;}
+.lb-pct{font-size:0.6rem;color:var(--muted);font-family:'Barlow Condensed',sans-serif;margin-top:1px;}
+
+.lb-float{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--slate);padding:10px 14px;padding-bottom:max(10px,env(safe-area-inset-bottom,10px));display:flex;gap:8px;z-index:40;}
+.lb-clear-btn{flex:1;padding:12px;background:var(--slate);color:var(--muted);border:none;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
+.lb-global-btn{width:36px;height:36px;background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.15);border-radius:9px;font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.15s;flex-shrink:0;}
+.lb-global-btn.active{background:rgba(29,95,204,0.35);border-color:#5b9cf6;}
+.lb-loading{text-align:center;padding:48px 20px;color:var(--muted);}
+.lb-loading-spin{font-size:1.8rem;display:block;animation:spin 1s linear infinite;margin-bottom:10px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.lb-scope-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.6rem;letter-spacing:1px;margin-left:6px;}
+.lb-scope-badge.global{background:rgba(29,95,204,0.15);color:#5b9cf6;}
+.lb-scope-badge.local{background:rgba(136,150,179,0.15);color:var(--muted);}
+
+/* ══ MODALS ═══════════════════════════════════════════════ */
+.overlay{position:fixed;inset:0;background:rgba(11,31,71,0.65);backdrop-filter:blur(6px);z-index:500;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.25s;}
+.overlay.show{opacity:1;pointer-events:all;}
+.modal{background:var(--white);border-radius:22px 22px 0 0;width:100%;max-width:520px;max-height:92dvh;overflow-y:auto;transform:translateY(100%);transition:transform 0.35s cubic-bezier(.4,0,.2,1);padding-bottom:max(22px,env(safe-area-inset-bottom,22px));}
+.overlay.show .modal{transform:translateY(0);}
+.modal-handle{width:38px;height:4px;background:var(--slate);border-radius:2px;margin:11px auto 0;}
+.modal-top{background:var(--navy);padding:18px 22px 16px;text-align:center;}
+.modal-emoji{font-size:2.4rem;display:block;margin-bottom:7px;}
+.modal-heading{font-family:'Playfair Display',serif;font-size:1.55rem;color:white;font-weight:700;}
+.modal-pct{font-family:'Playfair Display',serif;font-size:3rem;font-weight:900;color:var(--orange);line-height:1;margin:6px 0 0;}
+.modal-pts-earned{font-family:'Barlow Condensed',sans-serif;font-size:0.87rem;color:var(--gold);letter-spacing:1px;margin-top:3px;}
+.modal-mode-badge{display:inline-block;background:rgba(249,106,0,0.2);color:var(--orange);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.62rem;letter-spacing:1.5px;text-transform:uppercase;padding:3px 9px;border-radius:5px;margin-top:6px;}
+.modal-body{padding:16px 18px 10px;}
+.modal-detail{font-size:0.84rem;color:var(--muted);margin-bottom:13px;text-align:center;}
+.score-breakdown{background:var(--cream);border-radius:11px;padding:12px;margin-bottom:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;text-align:center;}
+.sb-item .sb-num{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.4rem;color:var(--navy);}
+.sb-item .sb-num.good{color:var(--correct);}
+.sb-item .sb-num.bad{color:var(--wrong);}
+.sb-item .sb-num.bonus{color:var(--gold);}
+.sb-item .sb-lbl{font-size:0.58rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;margin-top:1px;}
+.name-row{display:flex;gap:7px;margin-bottom:12px;}
+.name-input{flex:1;padding:11px 13px;border:1.5px solid var(--slate);border-radius:9px;font-family:'Barlow',sans-serif;font-size:0.95rem;color:var(--navy);outline:none;}
+.name-input:focus{border-color:var(--orange);}
+.save-btn{padding:11px 16px;background:var(--orange);color:white;border:none;border-radius:9px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.84rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;white-space:nowrap;}
+.save-btn:disabled{background:var(--slate);color:var(--muted);}
+.modal-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.mb-btn{padding:12px;border:none;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.83rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
+.mb-btn:active{transform:scale(0.97);}
+.mb-ghost{background:var(--slate);color:var(--navy);}
+.mb-board{background:var(--gold);color:var(--navy);}
+.mb-new{background:var(--orange);color:white;grid-column:1/-1;}
+
+/* Combo pop */
+.combo-pop{position:fixed;top:38%;left:50%;transform:translate(-50%,-50%) scale(0);background:var(--orange);color:white;font-family:'Playfair Display',serif;font-weight:900;font-size:2rem;padding:12px 28px;border-radius:12px;z-index:999;pointer-events:none;transition:transform 0.12s,opacity 0.35s;opacity:0;text-align:center;white-space:nowrap;}
+.combo-pop.show{transform:translate(-50%,-50%) scale(1);opacity:1;}
+.combo-pop.hide{transform:translate(-50%,-60%) scale(0.8);opacity:0;}
+
+/* Toast */
+#toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(14px);background:var(--navy);color:white;padding:9px 20px;border-radius:28px;font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:0.85rem;letter-spacing:0.5px;box-shadow:0 8px 24px rgba(11,31,71,0.25);opacity:0;transition:all 0.28s;z-index:600;white-space:nowrap;pointer-events:none;}
+#toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* ══ CATEGORY PICKER ══════════════════════════════════════ */
+.sel-count{background:rgba(249,106,0,0.25);color:var(--orange);font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.65rem;letter-spacing:1px;padding:2px 7px;border-radius:10px;margin-left:4px;vertical-align:middle;}
+
+.cat-picker-btn{width:100%;padding:12px 14px;background:rgba(255,255,255,0.08);border:1.5px solid rgba(255,255,255,0.15);color:white;border-radius:10px;font-family:'Barlow',sans-serif;font-size:0.9rem;text-align:left;cursor:pointer;transition:all 0.15s;}
+.cat-picker-btn:active{opacity:0.75;}
+
+.picker-overlay{position:fixed;inset:0;background:rgba(11,31,71,0.55);backdrop-filter:blur(4px);z-index:800;opacity:0;pointer-events:none;transition:opacity 0.25s;}
+.picker-overlay.show{opacity:1;pointer-events:all;}
+
+.picker-sheet{position:fixed;bottom:0;left:0;right:0;background:var(--white);border-radius:22px 22px 0 0;z-index:801;transform:translateY(100%);transition:transform 0.35s cubic-bezier(.4,0,.2,1);max-height:80dvh;display:flex;flex-direction:column;padding-bottom:max(16px,env(safe-area-inset-bottom,16px));}
+.picker-sheet.show{transform:translateY(0);}
+
+.picker-header{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 12px;border-bottom:1px solid var(--slate);flex-shrink:0;}
+.picker-title{font-family:'Playfair Display',serif;font-weight:700;font-size:1.1rem;color:var(--navy);}
+.picker-actions{display:flex;gap:6px;}
+.picker-act{padding:6px 12px;border:1.5px solid var(--slate);background:transparent;border-radius:8px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.75rem;letter-spacing:0.5px;color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.picker-act:hover{border-color:var(--navy);color:var(--navy);}
+.picker-act.picker-done{background:var(--orange);border-color:var(--orange);color:white;}
+.picker-act.picker-done:hover{background:var(--orange-warm);}
+
+.picker-list{overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:5px;}
+
+.picker-item{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1.5px solid var(--slate);border-radius:11px;cursor:pointer;transition:all 0.15s;background:var(--cream);}
+.picker-item.selected{border-color:var(--orange);background:var(--orange-pale);}
+.picker-item-icon{font-size:1.1rem;flex-shrink:0;width:24px;text-align:center;}
+.picker-item-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.92rem;color:var(--navy);flex:1;}
+.picker-item-sub{font-size:0.62rem;color:var(--muted);margin-top:1px;}
+.picker-item-check{width:22px;height:22px;border-radius:6px;border:2px solid var(--slate);background:white;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.15s;font-size:0.75rem;}
+.picker-item.selected .picker-item-check{background:var(--orange);border-color:var(--orange);color:white;}
+
+/* ══ SPEED OPTION BUTTONS ════════════════════════════════ */
+.speed-opt{padding:18px 10px;background:var(--white);border:2px solid var(--slate);border-radius:13px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.82rem;text-align:center;cursor:pointer;transition:all 0.15s;color:var(--navy);line-height:1.3;}
+.speed-opt:active{transform:scale(0.96);}
+.speed-opt.correct{background:var(--correct-bg);border-color:var(--correct);color:var(--correct);}
+.speed-opt.wrong{background:var(--wrong-bg);border-color:var(--wrong);color:var(--wrong);}
+.speed-opt.reveal{background:var(--correct-bg);border-color:var(--correct);color:var(--correct);}
+
+/* FITB input feedback */
+.fitb-correct{border-color:var(--correct)!important;background:var(--correct-bg)!important;}
+.fitb-wrong{border-color:var(--wrong)!important;background:var(--wrong-bg)!important;}
+
+/* Match size 4-col for TF timing */
+.match-size-row.four{grid-template-columns:1fr 1fr 1fr 1fr;}
+
+/* Tablet */
+@media(min-width:640px){
+  .sort-body{flex-direction:row;flex:1;overflow:hidden;}
+  .bank-section{width:250px;flex-shrink:0;border-bottom:none;border-right:2px solid var(--slate);display:flex;flex-direction:column;overflow:hidden;}
+  .bank-scroll-h{flex-direction:column;overflow-x:hidden;overflow-y:auto;flex:1;}
+  .drug-card{max-width:none;}
+  .dc-brand,.dc-generic{white-space:normal;}
+  .cats-scroll{flex:1;overflow-y:auto;}
+  .match-grid{grid-template-columns:1fr 1fr 1fr;}
+  .overlay{align-items:center;}
+  .modal{border-radius:20px;max-width:440px;}
+  .modal-handle{display:none;}
+}
+</style>
+  <!-- Firebase SDK (compat version — works from file:// and any host) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+</head>
+<body>
+
+<!-- ═══════════════ HOME ═══════════════════════════════════ -->
+<div id="homeScreen" class="screen active">
+
+  <!-- Hero bar -->
+  <div class="home-hero">
+    <div class="home-badge">Rx</div>
+    <div class="home-hero-text">
+      <div class="home-title">RxSort</div>
+      <div class="home-sub">Pharmacy Classification Quiz</div>
+    </div>
+  </div>
+
+  <!-- Scrollable body -->
+  <div class="home-content">
+
+    <!-- SECTION: Mode -->
+    <div class="home-section">
+      <div class="home-section-label">Select a Mode</div>
+      <div class="mode-cards">
+
+        <div class="mode-card active" id="sortModeCard" onclick="pickGameMode('sort')">
+          <span class="mode-card-icon">🗂️</span>
+          <div class="mode-card-check">✓</div>
+          <div class="mode-card-title">Sort</div>
+          <div class="mode-card-desc">Place drug names into their correct category</div>
+        </div>
+
+        <div class="mode-card" id="matchModeCard" onclick="pickGameMode('match')">
+          <span class="mode-card-icon">🔗</span>
+          <div class="mode-card-check">✓</div>
+          <div class="mode-card-title">Match</div>
+          <div class="mode-card-desc">Tap to pair brand names with their generics</div>
+        </div>
+
+        <div class="mode-card" id="ultimateModeCard" onclick="pickGameMode('ultimate')">
+          <span class="mode-card-icon">⚡</span>
+          <div class="mode-card-check">✓</div>
+          <div class="mode-card-title">Ultimate</div>
+          <div class="mode-card-desc">Sort brand AND generic names — unlabeled</div>
+        </div>
+
+        <div class="mode-card" id="fitbModeCard" onclick="pickGameMode('fitb')">
+          <span class="mode-card-icon">✏️</span>
+          <div class="mode-card-check">✓</div>
+          <div class="mode-card-title">Fill in Blank</div>
+          <div class="mode-card-desc">See one name, type the brand or generic match</div>
+        </div>
+
+        <div class="mode-card mode-card--wide" id="ctrlModeCard" onclick="pickGameMode('ctrl')" style="border-color:rgba(220,38,38,0.4);background:rgba(220,38,38,0.07);">
+          <span class="mode-card-icon">🚨</span>
+          <div class="mode-card-check">✓</div>
+          <div>
+            <div class="mode-card-title" style="color:#f87171;">Controlled Substances</div>
+            <div class="mode-card-desc">Sort C-II through C-V controlled drugs into their DEA schedule</div>
+          </div>
+        </div>
+
+        <div class="mode-card mode-card--wide" id="speedModeCard" onclick="pickGameMode('speed')">
+          <span class="mode-card-icon">🏎️</span>
+          <div class="mode-card-check">✓</div>
+          <div>
+            <div class="mode-card-title">Speed Round</div>
+            <div class="mode-card-desc">One drug at a time — pick the right category from 4 choices, scored on speed</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SECTION: Options -->
+    <div class="home-section">
+      <div class="home-section-label">Options</div>
+
+      <!-- Sort -->
+      <div class="home-config" id="sortConfig">
+        <div class="home-config-label">Categories <span class="sel-count" id="sortSelCount">All</span></div>
+        <button class="cat-picker-btn" onclick="openPicker('sort')">Choose Categories</button>
+        <div class="home-config-divider"></div>
+        <div class="home-config-label">Show Cards As</div>
+        <div class="card-mode-row">
+          <div class="card-mode-tile active" data-cm="brand"   onclick="pickCardMode('brand')"><span>Brand</span></div>
+          <div class="card-mode-tile"        data-cm="generic" onclick="pickCardMode('generic')"><span>Generic</span></div>
+          <div class="card-mode-tile"        data-cm="both"    onclick="pickCardMode('both')"><span>Both</span></div>
+        </div>
+      </div>
+
+      <!-- Match -->
+      <div class="home-config" id="matchConfig" style="display:none;">
+        <div class="home-config-label">Categories <span class="sel-count" id="matchSelCount">All</span></div>
+        <button class="cat-picker-btn" onclick="openPicker('match')">Choose Categories</button>
+        <div class="home-config-divider"></div>
+        <div class="home-config-label">Pairs Per Round</div>
+        <div class="match-size-row">
+          <div class="match-size-tile active" data-ms="8"  onclick="pickMatchSize(8)"><span>8 pairs</span></div>
+          <div class="match-size-tile"        data-ms="12" onclick="pickMatchSize(12)"><span>12 pairs</span></div>
+          <div class="match-size-tile"        data-ms="16" onclick="pickMatchSize(16)"><span>16 pairs</span></div>
+        </div>
+      </div>
+
+      <!-- Ultimate -->
+      <div class="home-config" id="ultimateConfig" style="display:none;">
+        <div class="home-config-label">Categories <span class="sel-count" id="ultimateSelCount">All</span></div>
+        <button class="cat-picker-btn" onclick="openPicker('ultimate')">Choose Categories</button>
+        <div class="home-config-tip">
+          <span>⚡</span>
+          <span>Brand AND generic names are dealt as separate unlabeled cards — sort each one correctly.</span>
+        </div>
+      </div>
+
+      <!-- Fill-in-blank -->
+      <div class="home-config" id="fitbConfig" style="display:none;">
+        <div class="home-config-label">Categories <span class="sel-count" id="fitbSelCount">All</span></div>
+        <button class="cat-picker-btn" onclick="openPicker('fitb')">Choose Categories</button>
+        <div class="home-config-divider"></div>
+        <div class="home-config-label">Direction</div>
+        <div class="card-mode-row">
+          <div class="card-mode-tile active" data-fitb="brand2gen" onclick="pickFITBDir('brand2gen')"><span>Brand → Generic</span></div>
+          <div class="card-mode-tile"        data-fitb="gen2brand"  onclick="pickFITBDir('gen2brand')"><span>Generic → Brand</span></div>
+          <div class="card-mode-tile"        data-fitb="mixed"      onclick="pickFITBDir('mixed')"><span>Mixed</span></div>
+        </div>
+      </div>
+
+      <!-- Speed -->
+      <div class="home-config" id="speedConfig" style="display:none;">
+        <div class="home-config-label">Categories <span class="sel-count" id="speedSelCount">All</span></div>
+        <button class="cat-picker-btn" onclick="openPicker('speed')">Choose Categories</button>
+        <div class="home-config-divider"></div>
+        <div class="home-config-label">Questions Per Round</div>
+        <div class="match-size-row">
+          <div class="match-size-tile active" data-sq="10" onclick="pickSpeedQ(10)"><span>10</span></div>
+          <div class="match-size-tile"        data-sq="20" onclick="pickSpeedQ(20)"><span>20</span></div>
+          <div class="match-size-tile"        data-sq="30" onclick="pickSpeedQ(30)"><span>30</span></div>
+        </div>
+      </div>
+
+      <!-- Controlled Substances -->
+      <div class="home-config" id="ctrlConfig" style="display:none;">
+        <div class="home-config-label">Show Cards As</div>
+        <div class="card-mode-row">
+          <div class="card-mode-tile active" data-cctrl="brand"   onclick="pickCtrlCardMode('brand')"><span>Brand</span></div>
+          <div class="card-mode-tile"        data-cctrl="generic" onclick="pickCtrlCardMode('generic')"><span>Generic</span></div>
+          <div class="card-mode-tile"        data-cctrl="both"    onclick="pickCtrlCardMode('both')"><span>Both (Ultimate)</span></div>
+        </div>
+        <div id="ctrlBothTip" class="home-config-tip" style="display:none;margin-top:10px;">
+          <span>🚨</span>
+          <span>Brand AND generic names appear as separate unlabeled cards — each must be sorted into the correct DEA schedule.</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- SECTION: Launch -->
+    <div class="home-section home-section--last">
+      <button class="big-btn" onclick="startFromHome()">Start Quiz →</button>
+      <div class="home-util-row">
+        <button class="util-btn" onclick="goLB('sort')">
+          <span class="util-icon">🏆</span>Leaderboard
+        </button>
+        <button class="util-btn" onclick="renderDash();showScreen('dashScreen')">
+          <span class="util-icon">📊</span>Weak Spots
+        </button>
+      </div>
+    </div>
+
+  </div><!-- /home-content -->
+
+  <!-- Category Picker (fixed overlay, outside scroll) -->
+  <div class="picker-overlay" id="pickerOverlay" onclick="closePicker()"></div>
+  <div class="picker-sheet" id="pickerSheet">
+    <div class="picker-header">
+      <div class="picker-title">Select Categories</div>
+      <div class="picker-actions">
+        <button class="picker-act" onclick="pickerSelectAll()">All</button>
+        <button class="picker-act" onclick="pickerClearAll()">None</button>
+        <button class="picker-act picker-done" onclick="closePicker()">Done</button>
+      </div>
+    </div>
+    <div class="picker-list" id="pickerList"></div>
+  </div>
+
+</div>
+
+<!-- ═══════════════ SORT SCREEN ════════════════════════════ -->
+<div id="sortScreen" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-top">
+      <button class="back-btn" onclick="goHome()">←</button>
+      <div class="qh-info">
+        <div class="qh-cat" id="sortQhCat">All Categories</div>
+        <div class="qh-mode-tag">Sort Mode</div>
+      </div>
+      <div class="timer-pill">
+        <span style="font-size:0.75rem;">⏱</span>
+        <span class="timer-num" id="sortTimer">0:00</span>
+      </div>
+    </div>
+    <div class="quiz-stats">
+      <div class="qs-item"><div class="qs-num pts" id="sortPts">0</div><div class="qs-lbl">Points</div></div>
+      <div class="qs-item"><div class="qs-num" id="sortCombo">×1</div><div class="qs-lbl">Combo</div></div>
+      <div class="qs-item"><div class="qs-num" id="sortLeft">—</div><div class="qs-lbl">Left</div></div>
+      <div class="qs-item"><div class="qs-num" id="sortPlaced">0</div><div class="qs-lbl">Placed</div></div>
+    </div>
+  </div>
+  <div class="qz-progress"><div class="qz-progress-fill" id="sortPFill" style="width:0%"></div></div>
+
+  <div class="sort-body">
+    <div class="bank-section">
+      <div class="bank-head">
+        <span class="bank-title">Word Bank</span>
+        <span class="multisel-badge" id="multiSelBadge">0 selected</span>
+        <span class="bank-badge" id="sortBankBadge">0</span>
+      </div>
+      <div class="bank-scroll-h" id="sortBank"></div>
+    </div>
+    <div class="cats-scroll" id="sortCats"></div>
+  </div>
+
+  <div class="float-bar">
+    <button class="fb-btn fb-board"  onclick="goLB('sort')">🏆</button>
+    <button class="fb-btn fb-reveal" onclick="sortReveal()">Reveal</button>
+    <button class="fb-btn fb-check"  onclick="sortCheck()">✓ Check</button>
+  </div>
+</div>
+
+<!-- ═══════════════ MATCH SCREEN ═══════════════════════════ -->
+<div id="matchScreen" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-top">
+      <button class="back-btn" onclick="goHome()">←</button>
+      <div class="qh-info">
+        <div class="qh-cat" id="matchQhCat">All Categories</div>
+        <div class="qh-mode-tag" style="background:rgba(124,58,237,0.2);color:var(--match-b);">Match Mode</div>
+      </div>
+      <div class="timer-pill">
+        <span style="font-size:0.75rem;">⏱</span>
+        <span class="timer-num" id="matchTimer">0:00</span>
+      </div>
+    </div>
+    <div class="quiz-stats">
+      <div class="qs-item"><div class="qs-num pts" id="matchPts">0</div><div class="qs-lbl">Points</div></div>
+      <div class="qs-item"><div class="qs-num" id="matchCombo">×1</div><div class="qs-lbl">Combo</div></div>
+      <div class="qs-item"><div class="qs-num" id="matchMatched">0</div><div class="qs-lbl">Matched</div></div>
+      <div class="qs-item"><div class="qs-num" id="matchTotal">—</div><div class="qs-lbl">Total</div></div>
+    </div>
+  </div>
+  <div class="qz-progress"><div class="qz-progress-fill" id="matchPFill" style="width:0%"></div></div>
+
+  <div class="match-body" id="matchBody">
+    <!-- Populated dynamically -->
+  </div>
+
+  <div class="float-bar">
+    <button class="fb-btn fb-board" onclick="goLB('match')">🏆</button>
+    <button class="fb-btn fb-hint"  onclick="matchHint()">💡 Hint</button>
+    <button class="fb-btn fb-reveal" onclick="matchReveal()">Reveal All</button>
+  </div>
+</div>
+
+<!-- ═══════════════ FILL-IN-BLANK SCREEN ══════════════════ -->
+<div id="fitbScreen" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-top">
+      <button class="back-btn" onclick="goHome()">←</button>
+      <div class="qh-info">
+        <div class="qh-cat" id="fitbQhCat">All Categories</div>
+        <div class="qh-mode-tag" style="background:rgba(124,58,237,0.2);color:var(--match-b);">Fill in Blank</div>
+      </div>
+      <div class="timer-pill">
+        <span style="font-size:0.75rem;">⏱</span>
+        <span class="timer-num" id="fitbTimer">0:00</span>
+      </div>
+    </div>
+    <div class="quiz-stats">
+      <div class="qs-item"><div class="qs-num pts" id="fitbPts">0</div><div class="qs-lbl">Points</div></div>
+      <div class="qs-item"><div class="qs-num" id="fitbCombo">×1</div><div class="qs-lbl">Combo</div></div>
+      <div class="qs-item"><div class="qs-num" id="fitbCorrect">0</div><div class="qs-lbl">Correct</div></div>
+      <div class="qs-item"><div class="qs-num" id="fitbQ">0/0</div><div class="qs-lbl">Progress</div></div>
+    </div>
+  </div>
+  <div class="qz-progress"><div class="qz-progress-fill" id="fitbPFill" style="width:0%"></div></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:24px 20px 20px;overflow-y:auto;">
+    <div style="width:100%;max-width:400px;">
+      <div id="fitbPrompt" style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;text-align:center;"></div>
+      <div id="fitbWord" style="font-family:'Playfair Display',serif;font-size:2rem;font-weight:700;color:var(--navy);text-align:center;margin-bottom:24px;line-height:1.2;padding:20px;background:var(--white);border-radius:16px;border:2px solid var(--slate);"></div>
+      <input id="fitbInput" type="text" autocomplete="off" autocorrect="off" spellcheck="false"
+        placeholder="Type your answer…"
+        style="width:100%;padding:16px;font-family:'Barlow',sans-serif;font-size:1rem;border:2px solid var(--slate);border-radius:12px;outline:none;margin-bottom:10px;"
+        onkeydown="if(event.key==='Enter')fitbSubmit()"/>
+      <button onclick="fitbSubmit()" style="width:100%;padding:15px;background:var(--navy);color:white;border:none;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.9rem;letter-spacing:2px;text-transform:uppercase;cursor:pointer;margin-bottom:10px;">Submit</button>
+      <div id="fitbFeedback" style="min-height:48px;text-align:center;padding:10px;border-radius:10px;font-family:'Barlow Condensed',sans-serif;font-size:0.95rem;font-weight:700;letter-spacing:0.5px;"></div>
+      <button id="fitbNextBtn" onclick="fitbNext()" style="display:none;width:100%;padding:13px;background:var(--orange);color:white;border:none;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.88rem;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-top:6px;">Next →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ SPEED ROUND SCREEN ════════════════════ -->
+<div id="speedScreen" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-top">
+      <button class="back-btn" onclick="goHome()">←</button>
+      <div class="qh-info">
+        <div class="qh-cat" id="speedQhCat">All Categories</div>
+        <div class="qh-mode-tag" style="background:rgba(245,197,24,0.2);color:var(--gold);">Speed Round</div>
+      </div>
+      <div class="timer-pill">
+        <span style="font-size:0.75rem;">⏱</span>
+        <span class="timer-num" id="speedTimer">0:00</span>
+      </div>
+    </div>
+    <div class="quiz-stats">
+      <div class="qs-item"><div class="qs-num pts" id="speedPts">0</div><div class="qs-lbl">Points</div></div>
+      <div class="qs-item"><div class="qs-num" id="speedCombo">×1</div><div class="qs-lbl">Combo</div></div>
+      <div class="qs-item"><div class="qs-num" id="speedCorrect">0</div><div class="qs-lbl">Correct</div></div>
+      <div class="qs-item"><div class="qs-num" id="speedQ">0/0</div><div class="qs-lbl">Progress</div></div>
+    </div>
+  </div>
+  <div class="qz-progress"><div class="qz-progress-fill" id="speedPFill" style="width:0%"></div></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;padding:20px 16px 20px;overflow-y:auto;">
+    <div style="width:100%;max-width:420px;">
+      <div id="speedDrug" style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:var(--navy);text-align:center;padding:22px 20px;background:var(--white);border:2px solid var(--slate);border-radius:18px;margin-bottom:18px;line-height:1.3;min-height:90px;display:flex;align-items:center;justify-content:center;"></div>
+      <div id="speedOptions" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;"></div>
+      <div id="speedFeedback" style="text-align:center;margin-top:14px;font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;font-weight:700;min-height:22px;letter-spacing:0.5px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ DASHBOARD SCREEN ══════════════════════ -->
+<div id="dashScreen" class="screen" style="background:var(--cream);">
+  <div style="background:var(--navy);padding:14px 16px 14px;padding-top:max(14px,env(safe-area-inset-top,14px));flex-shrink:0;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button class="back-btn" onclick="showScreen('homeScreen')">←</button>
+      <div>
+        <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:1.3rem;color:white;">📊 Weak Spots</div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-size:0.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:1px;">Performance by Category</div>
+      </div>
+    </div>
+  </div>
+  <div id="dashBody" style="flex:1;overflow-y:auto;padding:14px 14px 40px;"></div>
+</div>
+
+<!-- ═══════════════ LEADERBOARD SCREEN ════════════════════ -->
+<div id="lbScreen" class="screen">
+  <div class="lb-header">
+    <div class="lb-header-top">
+      <button class="back-btn" onclick="goLBBack()">←</button>
+      <div class="lb-title-wrap">
+        <div class="lb-title">🏆 Leaderboard</div>
+        <div class="lb-sub" id="lbSubtitle">Top Scores — This Device</div>
+      </div>
+      <button class="lb-global-btn" id="lbGlobalBtn" onclick="toggleLBScope()" title="Switch between global and local scores">🌐</button>
+    </div>
+
+    <!-- Firebase setup banner — shown until configured -->
+    <div id="fbSetupBanner" style="display:none;background:linear-gradient(135deg,#1d4ed8,#7c3aed);padding:10px 14px;margin:0;">
+      <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.75rem;letter-spacing:1px;color:white;margin-bottom:4px;">🌐 Enable Global Leaderboard</div>
+      <div style="font-size:0.68rem;color:rgba(255,255,255,0.75);line-height:1.5;margin-bottom:8px;">Paste your Firebase config below to share scores across all devices. <a href="https://console.firebase.google.com/" target="_blank" style="color:#93c5fd;">Create free project →</a></div>
+      <textarea id="fbConfigInput" placeholder='Paste Firebase config object here:&#10;{&#10;  apiKey: "...",&#10;  authDomain: "...",&#10;  projectId: "...",&#10;  ...&#10;}' style="width:100%;height:80px;padding:8px;font-family:monospace;font-size:0.7rem;border-radius:8px;border:none;background:rgba(0,0,0,0.3);color:white;resize:none;outline:none;"></textarea>
+      <div style="display:flex;gap:6px;margin-top:6px;">
+        <button onclick="saveFBConfig()" style="flex:1;padding:8px;background:white;color:#1d4ed8;border:none;border-radius:7px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.78rem;letter-spacing:1px;cursor:pointer;">Connect</button>
+        <button onclick="closeFBBanner()" style="padding:8px 12px;background:rgba(255,255,255,0.15);color:white;border:none;border-radius:7px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.78rem;cursor:pointer;">Later</button>
+      </div>
+    </div>
+
+    <div class="lb-tabs">
+      <button class="lb-tab active" id="lbTabSort" onclick="switchLBTab('sort')">🗂️ Sort</button>
+      <button class="lb-tab" id="lbTabMatch" onclick="switchLBTab('match')">🔗 Match</button>
+      <button class="lb-tab" id="lbTabFITB" onclick="switchLBTab('fitb')">✏️ Fill Blank</button>
+      <button class="lb-tab" id="lbTabSpeed" onclick="switchLBTab('speed')">🏎️ Speed</button>
+      <button class="lb-tab" id="lbTabCtrl" onclick="switchLBTab('ctrl')">🚨 Controlled</button>
+    </div>
+    <div class="lb-filter" id="lbFilter"></div>
+  </div>
+  <div class="lb-body" id="lbList"></div>
+  <div class="lb-float">
+    <button class="lb-clear-btn" id="lbClearBtn" onclick="clearLBData()">Clear</button>
+    <button class="fb-btn fb-reveal" id="lbBackToGame" style="flex:2;display:none;" onclick="goLBBack()">← Back to Quiz</button>
+    <button class="fb-btn fb-check" id="lbBackHome" style="flex:1;" onclick="goHome()">🏠 Home</button>
+  </div>
+</div>
+
+<!-- ═══════════════ CONTROLLED SCREEN ════════════════════ -->
+<div id="ctrlScreen" class="screen">
+  <div class="quiz-header">
+    <div class="quiz-header-top">
+      <button class="back-btn" onclick="goHome()">←</button>
+      <div class="qh-info">
+        <div class="qh-cat" id="ctrlQhCat">DEA Schedules C-II – C-V</div>
+        <div class="qh-mode-tag" style="background:rgba(220,38,38,0.2);color:#f87171;">Controlled</div>
+      </div>
+      <div class="timer-pill">
+        <span style="font-size:0.75rem;">⏱</span>
+        <span class="timer-num" id="ctrlTimer">0:00</span>
+      </div>
+    </div>
+    <div class="quiz-stats">
+      <div class="qs-item"><div class="qs-num pts" id="ctrlPts">0</div><div class="qs-lbl">Points</div></div>
+      <div class="qs-item"><div class="qs-num" id="ctrlCombo">×1</div><div class="qs-lbl">Combo</div></div>
+      <div class="qs-item"><div class="qs-num" id="ctrlLeft">—</div><div class="qs-lbl">Left</div></div>
+      <div class="qs-item"><div class="qs-num" id="ctrlPlaced">0</div><div class="qs-lbl">Placed</div></div>
+    </div>
+  </div>
+  <div class="qz-progress"><div class="qz-progress-fill" id="ctrlPFill" style="width:0%"></div></div>
+
+  <div class="sort-body">
+    <div class="bank-section">
+      <div class="bank-head">
+        <span class="bank-title">Word Bank</span>
+        <span class="multisel-badge" id="ctrlMultiSelBadge">0 selected</span>
+        <span class="bank-badge" id="ctrlBankBadge">0</span>
+      </div>
+      <div class="bank-scroll-h" id="ctrlBank"></div>
+    </div>
+    <div class="cats-scroll" id="ctrlCats"></div>
+  </div>
+
+  <div class="float-bar">
+    <button class="fb-btn fb-board"  onclick="goLB('sort')">🏆</button>
+    <button class="fb-btn fb-reveal" onclick="ctrlReveal()">Reveal</button>
+    <button class="fb-btn fb-check"  onclick="ctrlCheck()">✓ Check</button>
+  </div>
+</div>
+
+<!-- ═══════════════ REVIEW SCREEN ══════════════════════════ -->
+<div id="reviewScreen" class="screen">
+  <div class="review-header">
+    <div class="review-header-top">
+      <button class="back-btn" onclick="closeReview()">←</button>
+      <div>
+        <div class="review-title">❌ Missed Drugs</div>
+        <div class="review-sub" id="reviewSub">Review your mistakes</div>
+      </div>
+    </div>
+  </div>
+  <div class="review-body" id="reviewBody"></div>
+  <div class="review-float">
+    <button class="fb-btn fb-reveal" style="flex:1;" onclick="closeReview()">← Back to Results</button>
+    <button class="fb-btn fb-check" style="flex:1;" onclick="closeReview();goHome()">↺ New Quiz</button>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="overlay" id="resultOverlay">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-top">
+      <span class="modal-emoji" id="mEmoji">🏆</span>
+      <div class="modal-heading" id="mTitle">Results</div>
+      <div class="modal-pct" id="mPct">—</div>
+      <div class="modal-pts-earned" id="mPtsEarned"></div>
+      <div class="modal-mode-badge" id="mModeBadge"></div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-detail" id="mDetail"></div>
+      <div class="score-breakdown">
+        <div class="sb-item"><div class="sb-num good" id="sbA">—</div><div class="sb-lbl" id="sbALbl">Correct</div></div>
+        <div class="sb-item"><div class="sb-num bad"  id="sbB">—</div><div class="sb-lbl" id="sbBLbl">Wrong</div></div>
+        <div class="sb-item"><div class="sb-num bonus" id="sbC">—</div><div class="sb-lbl">Time Bonus</div></div>
+      </div>
+      <div class="name-row">
+        <input class="name-input" id="playerName" type="text" maxlength="20" placeholder="Your name…" autocomplete="off"/>
+        <button class="save-btn" id="saveBtn" onclick="saveScore()">Save</button>
+      </div>
+      <div class="modal-btns">
+        <button class="mb-btn mb-ghost" id="reviewMissedBtn" onclick="openReview()">❌ Review Missed</button>
+        <button class="mb-btn mb-board" onclick="closeResult();goLB(lastResultMode)">🏆 Board</button>
+        <button class="mb-btn mb-new"   onclick="closeResult();goHome()">↺ New Quiz</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="combo-pop" id="comboPop"></div>
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   DATA
+═══════════════════════════════════════════════════════════ */
+const ICONS={
+  "Antibiotics":"🦠","Antifungals":"🍄","Antivirals":"🔬",
+  "Narcotic Pain Relievers":"💊","Substance Use Disorder":"🤝","Local Anesthetics":"💉",
+  "Antimigraine":"🧠","Antidepressants":"💙","Antipsychotics":"🧩","Antianxiety":"🫧",
+  "Sleep Agents":"🌙","Anticonvulsants":"⚡","Parkinson's Disease":"🧬","ADD & ADHD":"⚙️",
+  "Alzheimer's Disease":"🧪","Respiratory / Asthma":"🫁","Corticosteroids":"🛡️",
+  "Antitussives":"🎗️","Antihistamines":"🌸","Gastrointestinal":"🫀",
+  "Antiemetics":"🤢","Constipation Agent":"🌿","Antidiarrheal":"🚫",
+  "Urinary Problem Agents":"🫘","Prostate Disease Agents":"🔵",
+  "Diuretics / Blood Pressure Agents":"💧","Beta Blockers":"❤️",
+  "Calcium Channel Blockers":"🧲","ACE Inhibitors":"🔑",
+  "Angiotensin II Receptor Antagonists":"🛡","Combination Antihypertensives":"💊",
+  "Cardiovascular Agents":"🫀","Anticoagulants":"🩸",
+  "Lipid Lowering Agents":"🍳","Muscle Relaxants":"💪",
+  "NSAIDs":"💊","Analgesics":"🩹","Gout Agents":"🦴",
+  "Diabetic Agents":"🩺","Thyroid Agents":"🦋",
+  "Erectile Dysfunction Agents":"💊","Hormone Replacement Agents":"⚗️",
+  "Skin Disorders / Topicals":"🧴","Bone Disease Agents":"🦴",
+  "Ophthalmic Agents":"👁️","Otics":"👂",
+  "Vitamins and Supplements":"🌟","Recombinant DNA Agents":"🧬",
+  "Antineoplastic Agents":"⚗️","Fibromyalgia":"🌀","Contraceptives":"💊","C-II":"🚨","C-III":"🟠","C-IV":"🟡","C-V":"🟢"
+};
+
+const SUBS={
+  "Antibiotics":"Bacterial Infections","Antifungals":"Fungal Infections","Antivirals":"Viral Infections",
+  "Narcotic Pain Relievers":"Opioid Analgesics","Substance Use Disorder":"Addiction Treatment",
+  "Local Anesthetics":"Numbing Agents","Antimigraine":"Headache Relief","Antidepressants":"Depression",
+  "Antipsychotics":"Mental Disorders","Antianxiety":"Anxiety & Panic","Sleep Agents":"Hypnotics",
+  "Anticonvulsants":"Seizure Control","Parkinson's Disease":"Dopamine Modulators",
+  "ADD & ADHD":"Stimulants & More","Alzheimer's Disease":"Cognitive Agents",
+  "Respiratory / Asthma":"Bronchodilators","Corticosteroids":"Anti-Inflammatory",
+  "Antitussives":"Cough Suppressants","Antihistamines":"H1 Blockers","Gastrointestinal":"Heartburn / PPIs",
+  "Antiemetics":"Nausea & Vomiting","Constipation Agent":"Laxatives","Antidiarrheal":"GI Motility",
+  "Urinary Problem Agents":"Bladder Control","Prostate Disease Agents":"BPH / Prostate",
+  "Diuretics / Blood Pressure Agents":"Water Pills","Beta Blockers":"Heart Rate Control",
+  "Calcium Channel Blockers":"Vasodilators","ACE Inhibitors":"RAAS Blockers",
+  "Angiotensin II Receptor Antagonists":"ARBs","Combination Antihypertensives":"Multi-Drug BP",
+  "Cardiovascular Agents":"Heart & Vessels","Anticoagulants":"Blood Clot Prevention",
+  "Lipid Lowering Agents":"Cholesterol","Muscle Relaxants":"Spasm Relief",
+  "NSAIDs":"Anti-inflammatory / Pain","Analgesics":"Pain Relief","Gout Agents":"Uric Acid",
+  "Diabetic Agents":"Blood Sugar Control","Thyroid Agents":"Thyroid Hormone",
+  "Erectile Dysfunction Agents":"ED Treatment","Hormone Replacement Agents":"HRT",
+  "Skin Disorders / Topicals":"Dermatology","Bone Disease Agents":"Osteoporosis",
+  "Ophthalmic Agents":"Eye Drops","Otics":"Ear Drops",
+  "Vitamins and Supplements":"Nutritional","Recombinant DNA Agents":"Biologic Agents",
+  "Antineoplastic Agents":"Chemotherapy","Fibromyalgia":"Neuropathic Pain","Contraceptives":"Birth Control"
+};
+
+const DATA={
+  "Antibiotics":[{b:"Amoxil / Trimox",g:"Amoxicillin"},{b:"Augmentin",g:"Amoxicillin Clavulanate"},{b:"Avelox",g:"Moxifloxacin"},{b:"Bactrim / Septra",g:"Sulfamethoxazole Trimethoprim"},{b:"Biaxin",g:"Clarithromycin"},{b:"Ceftin",g:"Cefuroxime"},{b:"Cipro",g:"Ciprofloxacin"},{b:"Cleocin",g:"Clindamycin"},{b:"Ery-Tab / E.E.S",g:"Erythromycin"},{b:"Flagyl",g:"Metronidazole"},{b:"Keflex",g:"Cephalexin"},{b:"Levaquin",g:"Levofloxacin"},{b:"Macrobid / Macrodantin",g:"Nitrofurantoin"},{b:"Minocin",g:"Minocycline"},{b:"Omnicef",g:"Cefdinir"},{b:"Rocephin",g:"Ceftriaxone"},{b:"Vancocin",g:"Vancomycin"},{b:"Veetids",g:"Penicillin V"},{b:"Vibramycin",g:"Doxycycline"},{b:"Zithromax",g:"Azithromycin"}],
+  "Antifungals":[{b:"Diflucan",g:"Fluconazole"},{b:"Lotrisone",g:"Clotrimazole Betamethasone"},{b:"Mycostatin",g:"Nystatin"},{b:"Nizoral",g:"Ketoconazole"},{b:"Lamisil",g:"Terbinafine"}],
+  "Antivirals":[{b:"Valtrex",g:"Valacyclovir"},{b:"Zovirax",g:"Acyclovir"},{b:"Famvir",g:"Famciclovir"},{b:"Tamiflu",g:"Oseltamivir"}],
+  "Narcotic Pain Relievers":[{b:"Demerol",g:"Meperidine"},{b:"Duragesic / Actiq / Subsys",g:"Fentanyl"},{b:"Dilaudid",g:"Hydromorphone"},{b:"Norco / Vicodin",g:"Hydrocodone Acetaminophen"},{b:"MS Contin / Kadian",g:"Morphine"},{b:"Oxycontin",g:"Oxycodone"},{b:"Percocet / Endocet",g:"Oxycodone Acetaminophen"},{b:"Tylenol w/ Codeine #3",g:"Acetaminophen Codeine"},{b:"Tylenol w/ Codeine #4",g:"Acetaminophen Codeine"}],
+  "Substance Use Disorder":[{b:"Suboxone",g:"Buprenorphine Naloxone"},{b:"Subutex",g:"Buprenorphine"},{b:"Dolophine",g:"Methadone"},{b:"Vivitrol",g:"Naltrexone"}],
+  "Local Anesthetics":[{b:"Lidoderm",g:"Lidocaine"},{b:"Pontocaine",g:"Tetracaine"}],
+  "Antimigraine":[{b:"Fioricet",g:"Butalbital Acetaminophen Caffeine"},{b:"Fiorinal",g:"Butalbital Aspirin Caffeine"},{b:"Maxalt",g:"Rizatriptan"},{b:"Imitrex",g:"Sumatriptan"},{b:"Zomig",g:"Zolmitriptan"},{b:"Relpax",g:"Eletriptan"}],
+  "Antidepressants":[{b:"Celexa",g:"Citalopram"},{b:"Cymbalta",g:"Duloxetine"},{b:"Desyrel",g:"Trazodone"},{b:"Effexor XR",g:"Venlafaxine"},{b:"Elavil",g:"Amitriptyline"},{b:"Lexapro",g:"Escitalopram"},{b:"Paxil",g:"Paroxetine"},{b:"Pristiq",g:"Desvenlafaxine"},{b:"Prozac",g:"Fluoxetine"},{b:"Remeron",g:"Mirtazapine"},{b:"Wellbutrin",g:"Bupropion"},{b:"Zoloft",g:"Sertraline"},{b:"Luvox",g:"Fluvoxamine"}],
+  "Antipsychotics":[{b:"Abilify",g:"Aripiprazole"},{b:"Latuda",g:"Lurasidone"},{b:"Risperdal",g:"Risperidone"},{b:"Seroquel",g:"Quetiapine"},{b:"Zyprexa",g:"Olanzapine"},{b:"Lithobid",g:"Lithium"},{b:"Haldol",g:"Haloperidol"}],
+  "Antianxiety":[{b:"Ativan",g:"Lorazepam"},{b:"Buspar",g:"Buspirone"},{b:"Xanax",g:"Alprazolam"},{b:"Valium",g:"Diazepam"},{b:"Klonopin",g:"Clonazepam"},{b:"Catapres",g:"Clonidine"},{b:"Vistaril",g:"Hydroxyzine"}],
+  "Sleep Agents":[{b:"Ambien",g:"Zolpidem"},{b:"Lunesta",g:"Eszopiclone"},{b:"Restoril",g:"Temazepam"},{b:"Sonata",g:"Zaleplon"}],
+  "Anticonvulsants":[{b:"Depakote",g:"Divalproex"},{b:"Dilantin",g:"Phenytoin"},{b:"Lamictal",g:"Lamotrigine"},{b:"Luminal",g:"Phenobarbital"},{b:"Neurontin",g:"Gabapentin"},{b:"Topamax",g:"Topiramate"},{b:"Trileptal",g:"Oxcarbazepine"},{b:"Zonegran",g:"Zonisamide"},{b:"Tegretol",g:"Carbamazepine"}],
+  "Parkinson's Disease":[{b:"Mirapex",g:"Pramipexole"},{b:"Requip",g:"Ropinirole"},{b:"Sinemet",g:"Carbidopa Levodopa"}],
+  "ADD & ADHD":[{b:"Adderall",g:"Amphetamine"},{b:"Concerta / Ritalin",g:"Methylphenidate"},{b:"Dexedrine",g:"Dextroamphetamine"},{b:"Intuniv",g:"Guanfacine"},{b:"Strattera",g:"Atomoxetine"},{b:"Vyvanse",g:"Lisdexamfetamine"},{b:"Focalin",g:"Dexmethylphenidate"}],
+  "Alzheimer's Disease":[{b:"Aricept",g:"Donepezil"},{b:"Namenda",g:"Memantine"}],
+  "Respiratory / Asthma":[{b:"Advair Discus",g:"Fluticasone Salmeterol"},{b:"Proventil / ProAir / Ventolin",g:"Albuterol"},{b:"Singulair",g:"Montelukast"},{b:"Symbicort",g:"Budesonide Formoterol"},{b:"Xopenex",g:"Levalbuterol"},{b:"QVar",g:"Beclomethasone"}],
+  "Corticosteroids":[{b:"Deltasone",g:"Prednisone"},{b:"Flonase",g:"Fluticasone"},{b:"Kenalog",g:"Triamcinolone"},{b:"Medrol",g:"Methylprednisolone"},{b:"Nasonex",g:"Mometasone"}],
+  "Antitussives":[{b:"Hydromet",g:"Hydrocodone Homatropine"},{b:"Phenergan-Codeine",g:"Promethazine Codeine"},{b:"Robitussin AC / Cheratussin AC",g:"Guaifenesin Codeine"},{b:"Tessalon",g:"Benzonatate"},{b:"Tussionex",g:"Hydrocodone Chlorpheniramine"}],
+  "Antihistamines":[{b:"Allegra",g:"Fexofenadine"},{b:"Allegra-D",g:"Fexofenadine Pseudoephedrine"},{b:"Claritin",g:"Loratadine"},{b:"Claritin-D",g:"Loratadine Pseudoephedrine"},{b:"Zyrtec",g:"Cetirizine"},{b:"Zyrtec-D",g:"Cetirizine Pseudoephedrine"}],
+  "Gastrointestinal":[{b:"Dexilant",g:"Dexlansoprazole"},{b:"Nexium",g:"Esomeprazole"},{b:"Pepcid",g:"Famotidine"},{b:"Prevacid",g:"Lansoprazole"},{b:"Prilosec",g:"Omeprazole"},{b:"Protonix",g:"Pantoprazole"}],
+  "Antiemetics":[{b:"Antivert",g:"Meclizine"},{b:"Phenergan",g:"Promethazine"},{b:"Reglan",g:"Metoclopramide"},{b:"Zofran",g:"Ondansetron"}],
+  "Constipation Agent":[{b:"Miralax",g:"Polyethylene Glycol 3350"}],
+  "Antidiarrheal":[{b:"Lomotil",g:"Diphenoxylate Atropine"}],
+  "Urinary Problem Agents":[{b:"Detrol LA",g:"Tolterodine"},{b:"Myrbetriq",g:"Mirabegron"},{b:"Enablex",g:"Darifenacin"},{b:"Vesicare",g:"Solifenacin"}],
+  "Prostate Disease Agents":[{b:"Flomax",g:"Tamsulosin"},{b:"Proscar",g:"Finasteride"},{b:"Avodart",g:"Dutasteride"}],
+  "Diuretics / Blood Pressure Agents":[{b:"Aldactone",g:"Spironolactone"},{b:"Dyazide",g:"Triamterene Hydrochlorothiazide"},{b:"Esidrix",g:"Hydrochlorothiazide"},{b:"Lasix",g:"Furosemide"}],
+  "Beta Blockers":[{b:"Coreg",g:"Carvedilol"},{b:"Inderal",g:"Propranolol"},{b:"Tenormin",g:"Atenolol"},{b:"Toprol XL",g:"Metoprolol"}],
+  "Calcium Channel Blockers":[{b:"Cardizem",g:"Diltiazem"},{b:"Norvasc",g:"Amlodipine"},{b:"Procardia / Adalat",g:"Nifedipine"}],
+  "ACE Inhibitors":[{b:"Lotensin",g:"Benazepril"},{b:"Prinivil / Zestril",g:"Lisinopril"},{b:"Vasotec",g:"Enalapril"}],
+  "Angiotensin II Receptor Antagonists":[{b:"Avapro",g:"Irbesartan"},{b:"Benicar",g:"Olmesartan"},{b:"Cozaar",g:"Losartan"},{b:"Diovan",g:"Valsartan"}],
+  "Combination Antihypertensives":[{b:"Hyzaar",g:"Losartan Hydrochlorothiazide"},{b:"Lotrel",g:"Amlodipine Benazepril"},{b:"Zestoretic",g:"Lisinopril Hydrochlorothiazide"}],
+  "Cardiovascular Agents":[{b:"Imdur",g:"Isosorbide"},{b:"Lanoxin",g:"Digoxin"},{b:"Nitro-Dur / Nitroquick",g:"Nitroglycerin"},{b:"Plavix",g:"Clopidogrel"}],
+  "Anticoagulants":[{b:"Coumadin",g:"Warfarin"},{b:"Hep-lock",g:"Heparin"},{b:"Lovenox",g:"Enoxaparin"},{b:"Pradaxa",g:"Dabigatran"},{b:"Xarelto",g:"Rivaroxaban"},{b:"Eliquis",g:"Apixaban"}],
+  "Lipid Lowering Agents":[{b:"Crestor",g:"Rosuvastatin"},{b:"Lipitor",g:"Atorvastatin"},{b:"Mevacor",g:"Lovastatin"},{b:"Pravachol",g:"Pravastatin"},{b:"Tricor",g:"Fenofibrate"},{b:"Zocor",g:"Simvastatin"}],
+  "Muscle Relaxants":[{b:"Flexeril",g:"Cyclobenzaprine"},{b:"Robaxin",g:"Methocarbamol"},{b:"Skelaxin",g:"Metaxalone"},{b:"Soma",g:"Carisoprodol"},{b:"Zanaflex",g:"Tizanidine"},{b:"Lioresal",g:"Baclofen"}],
+  "NSAIDs":[{b:"Celebrex",g:"Celecoxib"},{b:"Mobic",g:"Meloxicam"},{b:"Motrin",g:"Ibuprofen"},{b:"Naprosyn",g:"Naproxen"},{b:"Relafen",g:"Nabumetone"},{b:"Voltaren / Cataflam",g:"Diclofenac"},{b:"Toradol",g:"Ketorolac"}],
+  "Analgesics":[{b:"Pyridium / Uristat",g:"Phenazopyridine"},{b:"Ultram",g:"Tramadol"},{b:"Ultracet",g:"Tramadol Acetaminophen"}],
+  "Gout Agents":[{b:"Zyloprim",g:"Allopurinol"},{b:"Colcrys",g:"Colchicine"}],
+  "Diabetic Agents":[{b:"Actos",g:"Pioglitazone"},{b:"Diabeta",g:"Glyburide"},{b:"Glucophage",g:"Metformin"},{b:"Glucotrol",g:"Glipizide"},{b:"Humalog",g:"Insulin Lispro"},{b:"Humulin N",g:"Isophane Insulin"},{b:"Januvia",g:"Sitagliptin"},{b:"Lantus",g:"Insulin Glargine"},{b:"Victoza",g:"Liraglutide"},{b:"Invokana",g:"Canagliflozin"}],
+  "Thyroid Agents":[{b:"Synthroid / Levoxyl / Levothroid",g:"Levothyroxine"},{b:"Cytomel",g:"Liothyronine"}],
+  "Erectile Dysfunction Agents":[{b:"Cialis",g:"Tadalafil"},{b:"Levitra",g:"Vardenafil"},{b:"Viagra",g:"Sildenafil"}],
+  "Hormone Replacement Agents":[{b:"Androgel",g:"Testosterone"},{b:"Estrace / Estraderm",g:"Estradiol"},{b:"Provera",g:"Medroxyprogesterone"},{b:"Prometrium",g:"Progesterone"}],
+  "Skin Disorders / Topicals":[{b:"Aldara",g:"Imiquimod"},{b:"Benzaclin",g:"Clindamycin Benzoyl Peroxide"},{b:"Bactroban",g:"Mupirocin"},{b:"Accutane / Myorisan",g:"Isotretinoin"}],
+  "Bone Disease Agents":[{b:"Actonel",g:"Risedronate"},{b:"Boniva",g:"Ibandronate"},{b:"Evista",g:"Raloxifene"},{b:"Fosamax",g:"Alendronate"}],
+  "Ophthalmic Agents":[{b:"Lumigan",g:"Bimatoprost"},{b:"Patanol",g:"Olopatadine"},{b:"TobraDex",g:"Tobramycin Dexamethasone"},{b:"Xalatan",g:"Latanoprost"}],
+  "Otics":[{b:"Cortisporin",g:"Neomycin Polymyxin B Hydrocortisone"},{b:"Ciprodex",g:"Ciprofloxacin Dexamethasone"},{b:"Floxin",g:"Ofloxacin"}],
+  "Vitamins and Supplements":[{b:"Klor-con / K-dur",g:"Potassium Chloride"},{b:"Folvite / Folate",g:"Folic Acid"},{b:"Slow Fe",g:"Ferrous Sulfate"},{b:"Vitamin D",g:"Cholecalciferol"}],
+  "Recombinant DNA Agents":[{b:"Epogen / Procrit",g:"Epoetin Alfa"},{b:"Neupogen",g:"Filgrastim"}],
+  "Antineoplastic Agents":[{b:"Nolvadex",g:"Tamoxifen"},{b:"Rheumatrex",g:"Methotrexate"}],
+  "Fibromyalgia":[{b:"Lyrica",g:"Pregabalin"}],
+  "Contraceptives":[{b:"Aviane",g:"Levonorgestrel Ethinyl Estradiol"},{b:"Junel",g:"Norethindrone Ethinyl Estradiol"},{b:"Nuvaring",g:"Etonogestrel Ethinyl Estradiol"},{b:"Ortho Evra",g:"Norelgestromin Ethinyl Estradiol"},{b:"Ortho Tri-Cyclen",g:"Norgestimate Ethinyl Estradiol"},{b:"TriNessa",g:"Norgestimate Ethinyl Estradiol"},{b:"Tri-Sprintec",g:"Norgestimate Ethinyl Estradiol"},{b:"Yasmin",g:"Drospirenone Ethinyl Estradiol"},{b:"Yaz",g:"Drospirenone Ethinyl Estradiol"}],
+};
+
+/* ═══════════════════════════════════════════════════════════
+   HOME STATE
+═══════════════════════════════════════════════════════════ */
+let gameMode='sort';   // 'sort' | 'match' | 'ultimate'
+let cardMode='brand';  // sort sub-mode
+let matchSize=8;       // pairs per round
+
+function pickGameMode(m){
+  gameMode=m;
+  ['sort','match','ultimate','fitb','speed','ctrl'].forEach(id=>{
+    const el=document.getElementById(id+'ModeCard');
+    if(el) el.classList.toggle('active',m===id);
+  });
+  ['sortConfig','matchConfig','ultimateConfig','fitbConfig','speedConfig','ctrlConfig'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.style.display='none';
+  });
+  const cfg={sort:'sortConfig',match:'matchConfig',ultimate:'ultimateConfig',fitb:'fitbConfig',speed:'speedConfig',ctrl:'ctrlConfig'}[m];
+  if(cfg) document.getElementById(cfg).style.display='';
+}
+
+function pickCardMode(m){
+  cardMode=m;
+  document.querySelectorAll('.card-mode-tile[data-cm]').forEach(t=>t.classList.toggle('active',t.dataset.cm===m));
+}
+
+function pickMatchSize(n){
+  matchSize=n;
+  document.querySelectorAll('.match-size-tile[data-ms]').forEach(t=>t.classList.toggle('active',parseInt(t.dataset.ms)===n));
+}
+
+let fitbDir='brand2gen';
+function pickFITBDir(d){
+  fitbDir=d;
+  document.querySelectorAll('.card-mode-tile[data-fitb]').forEach(t=>t.classList.toggle('active',t.dataset.fitb===d));
+}
+
+let speedQCount=10;
+function pickSpeedQ(n){
+  speedQCount=n;
+  document.querySelectorAll('.match-size-tile[data-sq]').forEach(t=>t.classList.toggle('active',parseInt(t.dataset.sq)===n));
+}
+
+function startFromHome(){
+  if(gameMode==='sort') startSort(false);
+  else if(gameMode==='ultimate') startSort(true);
+  else if(gameMode==='match') startMatch();
+  else if(gameMode==='fitb') startFITB();
+  else if(gameMode==='speed') startSpeed();
+  else if(gameMode==='ctrl') startCtrl();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SCREEN NAV
+═══════════════════════════════════════════════════════════ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome(){ stopAllTimers(); showScreen('homeScreen'); }
+
+let lbPrevScreen='homeScreen';
+function goLB(mode){
+  lbPrevScreen = document.querySelector('.screen.active')?.id || 'homeScreen';
+  if(lbPrevScreen==='sortScreen') stopTimer('sort');
+  if(lbPrevScreen==='matchScreen') stopTimer('match');
+  lbActiveMode=mode; lbCatFilter='all';
+  // Sync tab highlight to match the mode being opened
+  ['Sort','Match','FITB','Speed','Ctrl'].forEach(m=>{
+    const el=document.getElementById('lbTab'+m);
+    if(el) el.classList.toggle('active', mode===m.toLowerCase());
+  });
+  updateLBScopeUI();
+  renderLB();
+  // Show/hide back-to-game button
+  const inGame=['sortScreen','matchScreen','fitbScreen','speedScreen','ctrlScreen'].includes(lbPrevScreen);
+  document.getElementById('lbBackToGame').style.display = inGame ? '' : 'none';
+  document.getElementById('lbBackHome').style.flex = inGame ? '1' : '2';
+  // First time — show setup banner if no config saved
+  if(!localStorage.getItem(LS_FB_CONFIG) && !sessionStorage.getItem('fbBannerDismissed')){
+    document.getElementById('fbSetupBanner').style.display='';
+  }
+  showScreen('lbScreen');
+}
+function goLBBack(){
+  // Resume timer and return to the active quiz
+  if(lbPrevScreen==='sortScreen'){
+    if(!sChecked) startTimer('sort');
+  } else if(lbPrevScreen==='matchScreen'){
+    if(mMatched.size < mTotal*2) startTimer('match');
+  }
+  showScreen(lbPrevScreen);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SHARED TIMER
+═══════════════════════════════════════════════════════════ */
+let timerIntervals={sort:null, match:null, fitb:null, speed:null, ctrl:null};
+let timerSecs={sort:0, match:0, fitb:0, speed:0, ctrl:0};
+
+function stopAllTimers(){
+  Object.keys(timerIntervals).forEach(k=>{clearInterval(timerIntervals[k]);timerIntervals[k]=null;});
+}
+
+const _timerElMap={sort:'sortTimer',match:'matchTimer',fitb:'fitbTimer',speed:'speedTimer',ctrl:'ctrlTimer'};
+function startTimer(mode){
+  clearInterval(timerIntervals[mode]);
+  timerSecs[mode]=0;
+  const elId=_timerElMap[mode];
+  if(elId) updateTimerEl(elId,0);
+  timerIntervals[mode]=setInterval(()=>{
+    timerSecs[mode]++;
+    if(elId) updateTimerEl(elId,timerSecs[mode]);
+  },1000);
+}
+
+function stopTimer(mode){ clearInterval(timerIntervals[mode]); timerIntervals[mode]=null; }
+
+function updateTimerEl(id,s){
+  const el=document.getElementById(id);
+  if(!el) return;
+  const m=Math.floor(s/60);
+  el.textContent=`${m}:${String(s%60).padStart(2,'0')}`;
+  el.className='timer-num'+(s>120?' warning':'')+(s>180?' danger':'');
+}
+
+function calcTimeBonus(sec,pairs){ const par=pairs*5; return Math.min(Math.max(Math.round((par-sec)*10),0),500); }
+
+/* ═══════════════════════════════════════════════════════════
+   SHARED SCORING
+═══════════════════════════════════════════════════════════ */
+let scores={sort:{pts:0,combo:1}, match:{pts:0,combo:1}, ctrl:{pts:0,combo:1}};
+
+function resetScore(mode){ scores[mode]={pts:0,combo:1}; updateScoreUI(mode); }
+
+function award(mode, isCorrect){
+  if(isCorrect){
+    const g=100*scores[mode].combo;
+    scores[mode].pts+=g;
+    if(scores[mode].combo<8) scores[mode].combo++;
+    if(scores[mode].combo>=3) showCombo(`×${scores[mode].combo} COMBO!`);
+  } else {
+    scores[mode].combo=1;
+    scores[mode].pts=Math.max(0,scores[mode].pts-50);
+  }
+  updateScoreUI(mode);
+}
+
+function updateScoreUI(mode){
+  const {pts,combo}=scores[mode];
+  if(mode==='sort'){
+    document.getElementById('sortPts').textContent=pts.toLocaleString();
+    document.getElementById('sortCombo').textContent=`×${combo}`;
+  } else {
+    document.getElementById('matchPts').textContent=pts.toLocaleString();
+    document.getElementById('matchCombo').textContent=`×${combo}`;
+  }
+}
+
+function showCombo(txt){
+  const el=document.getElementById('comboPop');
+  el.textContent=txt; el.className='combo-pop show';
+  setTimeout(()=>el.classList.add('hide'),800);
+  setTimeout(()=>el.className='combo-pop',1200);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SORT MODE  (also powers Ultimate mode)
+═══════════════════════════════════════════════════════════ */
+let sCats=[], sBank=[], sPlaced={}, sChecked=false;
+let sSelected=new Set(); // multi-select: set of item ids
+let sUltimate=false;     // true when in Ultimate mode
+
+function startSort(ultimate=false){
+  sUltimate=ultimate;
+  const cats = getActiveCats(ultimate?'ultimate':'sort');
+  sChecked=false; sSelected=new Set();
+  resetScore('sort'); startTimer('sort');
+  sCats=[...cats];
+  sBank=[]; sPlaced={};
+
+  sCats.forEach(c=>{
+    sPlaced[c]=[];
+    if(ultimate){
+      // Two separate cards per drug: brand card and generic card
+      DATA[c].forEach((d,i)=>{
+        sBank.push({...d, cat:c, id:`${c}__${i}__b`, _label:d.b, _type:'brand'});
+        sBank.push({...d, cat:c, id:`${c}__${i}__g`, _label:d.g, _type:'generic'});
+      });
+    } else {
+      DATA[c].forEach((d,i)=>sBank.push({...d, cat:c, id:`${c}__${i}`}));
+    }
+  });
+  sBank=shuffle(sBank);
+
+  const modeLabel = ultimate ? '⚡ Ultimate' : 'Sort Mode';
+  document.getElementById('sortQhCat').textContent =
+    ultimate
+      ? (ultimateSelectedCats===null?'All Categories':sCats.length===1?sCats[0]:`${sCats.length} Categories`)
+      : (sortSelectedCats===null?'All Categories':sCats.length===1?sCats[0]:`${sCats.length} Categories`);
+  document.getElementById('sortScreen').querySelector('.qh-mode-tag').textContent = modeLabel;
+  showScreen('sortScreen');
+  sRefresh();
+}
+
+function sRefresh(){ sUpdateStats(); sRenderBank(); sRenderCats(); }
+
+function sRenderBank(){
+  const el=document.getElementById('sortBank');
+  el.innerHTML='';
+  document.getElementById('sortBankBadge').textContent=sBank.length;
+
+  const badge=document.getElementById('multiSelBadge');
+  if(sSelected.size>0){
+    badge.textContent=`${sSelected.size} selected`;
+    badge.classList.add('show');
+  } else {
+    badge.classList.remove('show');
+  }
+
+  if(!sBank.length){el.innerHTML='<div class="bank-empty">All placed! ✓</div>';return;}
+  sBank.forEach(item=>{
+    const d=document.createElement('div');
+    const isSelected=sSelected.has(item.id);
+    if(sUltimate){
+      d.className=`drug-card${isSelected?' multi-selected':''}`;
+      d.innerHTML=`<div class="dc-brand">${item._label}</div>`;
+    } else {
+      d.className=`drug-card${isSelected?' multi-selected':''}`;
+      d.innerHTML=sBuildCardHTML(item);
+    }
+    if(isSelected){
+      const chk=document.createElement('div');
+      chk.className='multi-check'; chk.textContent='✓';
+      d.appendChild(chk);
+    }
+    d.onclick=()=>sTapCard(item);
+    el.appendChild(d);
+  });
+}
+
+function sBuildCardHTML(item){
+  if(cardMode==='brand')   return `<div class="dc-brand">${item.b}</div>`;
+  if(cardMode==='generic') return `<div class="dc-brand">${item.g}</div>`;
+  return `<div class="dc-brand">${item.b}</div><div class="dc-div"></div><div class="dc-generic">${item.g}</div>`;
+}
+
+function sRenderCats(){
+  const wrap=document.getElementById('sortCats');
+  wrap.innerHTML='';
+  sCats.forEach(cat=>{
+    const items=sPlaced[cat]||[];
+    // For ultimate mode, total = 2× per drug (brand + generic cards)
+    const total=sUltimate ? DATA[cat].length*2 : DATA[cat].length;
+    const pct=total?Math.round(items.length/total*100):0;
+    const block=document.createElement('div');
+    block.className='cat-block'; block.dataset.cat=cat;
+    block.innerHTML=`
+      <div class="cat-bar">
+        <div class="cat-accent"></div>
+        <div class="cat-bar-content">
+          <div class="cat-emoji">${ICONS[cat]||'💊'}</div>
+          <div class="cat-text"><div class="cat-name">${cat}</div><div class="cat-sub">${SUBS[cat]||''}</div></div>
+          <div class="cat-right">
+            <div class="cat-tally">${items.length}/${total}</div>
+            <div class="cat-prog-wrap"><div class="cat-prog-fill" style="width:${pct}%"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="drop-zone ${items.length===0?'empty':''}" data-cat="${cat}"></div>`;
+    const zone=block.querySelector('.drop-zone');
+    items.forEach(item=>zone.appendChild(sMkPlaced(item,cat)));
+    block.onclick=()=>{
+      if(sChecked||sSelected.size===0) return;
+      sPlaceMulti(cat);
+    };
+    wrap.appendChild(block);
+  });
+  sSyncProgress();
+}
+
+function sMkPlaced(item,cat){
+  const d=document.createElement('div');
+  let cls='placed';
+  if(sUltimate) cls+=` ult-${item._type||'brand'}`;
+  d.className=cls;
+  if(sChecked){
+    d.classList.add(item.correct?'correct':'wrong');
+    if(sUltimate){
+      d.textContent=item._label;
+    } else {
+      d.innerHTML=`${item.b}<span class="placed-sep"></span><span class="placed-generic">${item.g}</span>`;
+    }
+  } else {
+    if(sUltimate){
+      d.textContent=item._label;
+    } else {
+      if(cardMode==='brand')        d.textContent=item.b;
+      else if(cardMode==='generic') d.textContent=item.g;
+      else d.innerHTML=`${item.b}<span class="placed-sep"></span><span class="placed-generic">${item.g}</span>`;
+    }
+    d.onclick=(e)=>{
+      e.stopPropagation();
+      if(sChecked) return;
+      sPlaced[cat]=(sPlaced[cat]||[]).filter(i=>i.id!==item.id);
+      sBank.push(item); sSelected.clear(); sRefresh();
+    };
+  }
+  return d;
+}
+
+function sTapCard(item){
+  if(sChecked) return;
+  if(sSelected.has(item.id)){
+    sSelected.delete(item.id);
+  } else {
+    sSelected.add(item.id);
+  }
+  sRenderBank();
+  if(sSelected.size>0){
+    document.querySelectorAll('.cat-block').forEach(b=>{ b.classList.add('targeted'); setTimeout(()=>b.classList.remove('targeted'),350); });
+  }
+}
+
+function sPlaceMulti(cat){
+  if(sSelected.size===0) return;
+  const toPlace=sBank.filter(i=>sSelected.has(i.id));
+  sBank=sBank.filter(i=>!sSelected.has(i.id));
+  toPlace.forEach(item=>{
+    sPlaced[cat]=[...(sPlaced[cat]||[]),{...item,correct:null}];
+  });
+  sSelected.clear();
+  sRefresh();
+}
+
+function sPlaceCard(item,cat){
+  sBank=sBank.filter(i=>i.id!==item.id);
+  sPlaced[cat]=[...(sPlaced[cat]||[]),{...item,correct:null}];
+  sSelected.clear(); sRefresh();
+}
+
+function sortCheck(){
+  const tot=sCats.reduce((s,c)=>s+(sPlaced[c]||[]).length,0);
+  if(!tot){toast('Place some cards first!');return;}
+  stopTimer('sort'); sChecked=true;
+  let right=0,wrong=0; resetScore('sort');
+  sCats.forEach(c=>(sPlaced[c]||[]).forEach(item=>{
+    item.correct=item.cat===c;
+    award('sort',item.correct);
+    if(item.correct) right++; else wrong++;
+  }));
+  const totalCards=sUltimate
+    ? sCats.reduce((s,c)=>s+DATA[c].length*2,0)
+    : sCats.reduce((s,c)=>s+DATA[c].length,0);
+  const timeBonus=tot===totalCards?calcTimeBonus(timerSecs.sort,totalCards):0;
+  scores.sort.pts+=timeBonus;
+  const pct=Math.round(right/tot*100);
+  updateScoreUI('sort');
+  sRenderCats();
+  const missed=[];
+  sCats.forEach(c=>(sPlaced[c]||[]).forEach(item=>{
+    if(!item.correct) missed.push({b:item.b,g:item.g,cat:item.cat,_type:item._type,_label:item._label});
+  }));
+  lastResultMode='sort';
+  const activeCatKey = sUltimate
+    ? (ultimateSelectedCats===null?'all':(sCats.length===1?sCats[0]:'custom'))
+    : (sortSelectedCats===null?'all':(sCats.length===1?sCats[0]:'custom'));
+  const sortResult={right,wrong,tot,pct,pts:scores.sort.pts,timeBonus,timeSec:timerSecs.sort,
+    cat:activeCatKey,mode:'sort',label:sUltimate?'Ultimate Mode':'Sort Mode',missed};
+  wsFromResult(sortResult);
+  showResult(sortResult);
+}
+
+function sortReveal(){
+  sBank.forEach(item=>{(sPlaced[item.cat]=sPlaced[item.cat]||[]).push({...item,correct:true});});
+  sBank=[];
+  sCats.forEach(c=>(sPlaced[c]||[]).forEach(i=>{i.correct=i.cat===c;}));
+  sChecked=true; stopTimer('sort'); sRefresh(); toast('Answers revealed!');
+}
+
+function sUpdateStats(){
+  const p=sCats.reduce((s,c)=>s+(sPlaced[c]||[]).length,0);
+  document.getElementById('sortPlaced').textContent=p;
+  document.getElementById('sortLeft').textContent=sBank.length;
+}
+
+function sSyncProgress(){
+  const total=sUltimate
+    ? sCats.reduce((s,c)=>s+DATA[c].length*2,0)
+    : sCats.reduce((s,c)=>s+DATA[c].length,0);
+  const p=sCats.reduce((s,c)=>s+(sPlaced[c]||[]).length,0);
+  document.getElementById('sortPFill').style.width=total?(p/total*100)+'%':'0%';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MATCH MODE
+═══════════════════════════════════════════════════════════ */
+/*
+  How it works:
+  - Pull N drug pairs from selected category pool
+  - Display two columns: LEFT = shuffled brand names, RIGHT = shuffled generic names
+  - Tap a brand → highlights, tap a generic → checks match
+  - Correct: both cards go green, disappear after delay
+  - Wrong: both flash red, deselect
+  - Hint: highlights one unmatched brand and its matching generic briefly
+*/
+
+let mPairs=[];       // [{b,g,id,cat}] — full set for this session
+let mBrandOrder=[];  // shuffled brand display order (stable)
+let mGenericOrder=[];// shuffled generic display order (stable)
+let mMatched=new Set();  // ids of matched pairs
+let mWrong=new Set();    // ids of pairs that were ever wrong
+let mSelected=null;      // {id, type:'brand'|'generic'}
+let mTotal=0;
+let mAttempts=0;         // total pair guesses made
+let mCorrectAttempts=0;  // correct guesses
+let mChecking=false;
+let mCatLabel='';
+
+// Categories excluded from Match (non-unique generics make pairing invalid)
+const MATCH_EXCLUDE_CATS = new Set(['Contraceptives']);
+
+function startMatch(){
+  // Filter out excluded categories and any with <2 drugs
+  const allCats = getActiveCats('match');
+  const cats = allCats.filter(c => !MATCH_EXCLUDE_CATS.has(c) && DATA[c].length >= 2);
+
+  if(!cats.length){
+    toast('No eligible categories for Match mode');
+    return;
+  }
+
+  const label = matchSelectedCats===null ? 'All Categories' :
+    cats.length===1 ? cats[0] : `${cats.length} Categories`;
+  mCatLabel=label;
+  document.getElementById('matchQhCat').textContent=mCatLabel;
+
+  resetScore('match'); startTimer('match');
+  mMatched=new Set(); mWrong=new Set(); mSelected=null; mChecking=false;
+  mAttempts=0; mCorrectAttempts=0;
+
+  // Build pool from eligible categories only
+  let pool=[];
+  cats.forEach(c=>DATA[c].forEach((d,i)=>pool.push({...d,cat:c,id:`${c}__${i}`})));
+  pool=shuffle(pool);
+  mPairs=pool.slice(0,matchSize);
+  mTotal=mPairs.length;
+  mBrandOrder=shuffle([...mPairs]);
+  mGenericOrder=shuffle([...mPairs]);
+
+  document.getElementById('matchTotal').textContent=mTotal;
+  document.getElementById('matchMatched').textContent=0;
+  document.getElementById('matchPFill').style.width='0%';
+
+  showScreen('matchScreen');
+  mBuildGrid();
+}
+
+// Build the grid DOM once — never rebuilds on tap
+function mBuildGrid(){
+  const body=document.getElementById('matchBody');
+  body.innerHTML='';
+
+  // Instructions
+  const intro=document.createElement('div');
+  intro.className='match-intro';
+  intro.innerHTML=`<div class="match-intro-text">Tap any two cards that are a brand/generic pair to match them. Use 💡 Hint if you're stuck!</div>`;
+  body.appendChild(intro);
+
+  // Progress text (updated via mSyncStats)
+  const prog=document.createElement('div');
+  prog.className='match-progress-text';
+  prog.id='matchProgressText';
+  prog.textContent=`0 / ${mTotal} pairs matched`;
+  body.appendChild(prog);
+
+  // Grid — use stable mBrandOrder / mGenericOrder set at startMatch
+  const grid=document.createElement('div');
+  grid.className='match-grid';
+  grid.id='matchGrid';
+
+  // Interleave brand and generic cards into one shuffled pool
+  const allCards=[];
+  mBrandOrder.forEach(item=>allCards.push({item,type:'brand',text:item.b}));
+  mGenericOrder.forEach(item=>allCards.push({item,type:'generic',text:item.g}));
+  const shuffledAll=shuffle(allCards);
+
+  shuffledAll.forEach(({item,type,text})=>{
+    const card=document.createElement('div');
+    card.className='match-card';
+    card.dataset.id=item.id;
+    card.dataset.type=type;
+    card.innerHTML=`<div class="mc-text">${text}</div>`;
+    card.onclick=()=>mTap(item.id,type);
+    grid.appendChild(card);
+  });
+
+  body.appendChild(grid);
+  mSyncStats();
+}
+
+// Only update CSS classes — never touches layout or order
+function mUpdateCards(){
+  document.querySelectorAll('.match-card').forEach(card=>{
+    const id=card.dataset.id;
+    const type=card.dataset.type;
+    const isMatched=mMatched.has(id+'_'+type);
+    const isSel=mSelected?.id===id&&mSelected?.type===type;
+    card.classList.toggle('matched', isMatched);
+    card.classList.toggle('selected', isSel && !isMatched);
+  });
+  mSyncStats();
+}
+
+function mTap(id, type){
+  if(mChecking) return;
+  // Don't tap an already-matched card
+  if(mMatched.has(id+'_'+type)) return;
+
+  // Tapping the same card again — deselect
+  if(mSelected?.id===id && mSelected?.type===type){
+    mSelected=null; mUpdateCards(); return;
+  }
+
+  // Nothing selected yet — just select this card
+  if(!mSelected){
+    mSelected={id,type};
+    mUpdateCards(); return;
+  }
+
+  // Two cards selected — evaluate the pair
+  const first=mSelected;
+  const second={id,type};
+  mSelected=null;
+  mChecking=true;
+  mAttempts++;
+
+  // A correct match means one card is the brand side and the other is the generic side
+  // of the same drug pair (same id but different type)
+  const isMatch = first.id===second.id && first.type!==second.type;
+
+  if(isMatch){
+    mCorrectAttempts++;
+    // Mark both the brand and generic slots of this pair as matched
+    mMatched.add(id+'_brand');
+    mMatched.add(id+'_generic');
+    award('match',true);
+    mUpdateCards();
+    mChecking=false;
+    if(mMatched.size===mTotal*2) setTimeout(()=>mFinish(),500);
+  } else {
+    award('match',false);
+    // Record which pair ids were involved in a wrong guess
+    mWrong.add(first.id);
+    mWrong.add(second.id);
+    // Flash both wrong cards
+    const selA=`.match-card[data-id="${first.id}"][data-type="${first.type}"]`;
+    const selB=`.match-card[data-id="${second.id}"][data-type="${second.type}"]`;
+    document.querySelectorAll(`${selA}, ${selB}`).forEach(el=>{
+      el.classList.add('wrong-flash');
+      setTimeout(()=>el.classList.remove('wrong-flash'),650);
+    });
+    setTimeout(()=>{ mChecking=false; mUpdateCards(); },700);
+  }
+}
+
+function matchHint(){
+  const unmatched=mPairs.filter(p=>!mMatched.has(p.id+'_brand'));
+  if(!unmatched.length) return;
+  const hint=unmatched[Math.floor(Math.random()*unmatched.length)];
+  document.querySelectorAll(`.match-card[data-id="${hint.id}"]`).forEach(el=>{
+    el.classList.add('hint-flash');
+    setTimeout(()=>el.classList.remove('hint-flash'),500);
+  });
+  scores.match.pts=Math.max(0,scores.match.pts-25);
+  scores.match.combo=1;
+  updateScoreUI('match');
+  toast('Hint used (−25 pts)');
+}
+
+function matchReveal(){
+  mPairs.forEach(p=>{ mMatched.add(p.id+'_brand'); mMatched.add(p.id+'_generic'); });
+  stopTimer('match');
+  mUpdateCards();
+  toast('All matches revealed!');
+}
+
+function mFinish(){
+  stopTimer('match');
+  const timeBonus=calcTimeBonus(timerSecs.match,mTotal);
+  scores.match.pts+=timeBonus;
+  updateScoreUI('match');
+  const totalAttempts=Math.max(mAttempts,mTotal);
+  const pct=Math.round((mCorrectAttempts/totalAttempts)*100);
+  const wrongCount=totalAttempts-mCorrectAttempts;
+  const missed=mPairs.filter(p=>mWrong.has(p.id)).map(p=>({b:p.b,g:p.g,cat:p.cat}));
+  const matchResult={right:mCorrectAttempts,wrong:wrongCount,tot:totalAttempts,pct,
+    pts:scores.match.pts,timeBonus,timeSec:timerSecs.match,
+    cat:matchSelectedCats===null?'all':(mPairs.length?mPairs[0].cat:'custom'),
+    mode:'match',label:'Match Mode',missed};
+  wsFromResult(matchResult);
+  lastResultMode='match';
+  showResult(matchResult);
+}
+
+function mSyncStats(){
+  const pairsMatched=mMatched.size/2;
+  document.getElementById('matchMatched').textContent=pairsMatched;
+  document.getElementById('matchTotal').textContent=mTotal;
+  document.getElementById('matchPFill').style.width=mTotal?(pairsMatched/mTotal*100)+'%':'0%';
+  const pt=document.getElementById('matchProgressText');
+  if(pt) pt.textContent=`${pairsMatched} / ${mTotal} pairs matched`;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESULTS MODAL
+═══════════════════════════════════════════════════════════ */
+let lastResult=null, lastResultMode='sort';
+let lastMissed=[];  // [{b, g, cat, mode}]
+
+function showResult(r){
+  lastResult=r;
+  lastMissed=r.missed||[];
+  const e=r.pct>=90?'🏆':r.pct>=75?'🎯':r.pct>=60?'💪':'📖';
+  const t=r.pct>=90?'Outstanding!':r.pct>=75?'Great Work!':r.pct>=60?'Good Progress!':'Keep Studying!';
+  document.getElementById('mEmoji').textContent=e;
+  document.getElementById('mTitle').textContent=t;
+  document.getElementById('mPct').textContent=r.pct+'%';
+  document.getElementById('mPtsEarned').textContent=`${r.pts.toLocaleString()} pts`;
+  document.getElementById('mModeBadge').textContent=r.label;
+  document.getElementById('mDetail').textContent=`${r.right}/${r.tot} correct · ${fmtTime(r.timeSec)}`;
+  document.getElementById('sbA').textContent=r.right;
+  document.getElementById('sbALbl').textContent=r.mode==='match'?'Matched':'Correct';
+  document.getElementById('sbB').textContent=r.wrong;
+  document.getElementById('sbBLbl').textContent='Wrong';
+  document.getElementById('sbC').textContent=`+${r.timeBonus}`;
+  document.getElementById('playerName').value='';
+  const sb=document.getElementById('saveBtn');
+  sb.disabled=false; sb.textContent='Save';
+  // Show/hide review button
+  const rb=document.getElementById('reviewMissedBtn');
+  rb.style.display=lastMissed.length?'':'none';
+  document.getElementById('resultOverlay').classList.add('show');
+}
+
+function closeResult(){ document.getElementById('resultOverlay').classList.remove('show'); }
+
+function openReview(){
+  document.getElementById('resultOverlay').classList.remove('show');
+  const body=document.getElementById('reviewBody');
+  const sub=document.getElementById('reviewSub');
+  sub.textContent=`${lastMissed.length} drug${lastMissed.length!==1?'s':''} to review`;
+  body.innerHTML='';
+
+  if(!lastMissed.length){
+    body.innerHTML=`<div class="review-empty"><span class="review-empty-icon">🎉</span>Perfect score — nothing missed!</div>`;
+    showScreen('reviewScreen'); return;
+  }
+
+  // Group by the CORRECT category (d.cat), not where they were placed
+  const byCat={};
+  lastMissed.forEach(d=>{
+    const c=d.cat||'Unknown';
+    if(!byCat[c]) byCat[c]=[];
+    byCat[c].push(d);
+  });
+
+  Object.entries(byCat).forEach(([cat,drugs])=>{
+    const label=document.createElement('div');
+    label.className='review-section-label';
+    label.innerHTML=`${ICONS[cat]||'💊'} Should be in: <strong style="color:var(--navy)">${cat}</strong>`;
+    body.appendChild(label);
+
+    drugs.forEach(d=>{
+      const card=document.createElement('div');
+      card.className='missed-card';
+      // For ultimate mode, d._type and d._label are set; show which name type was wrong
+      if(d._type){
+        card.innerHTML=`
+          <div class="wrong-label">Missed</div>
+          <div class="missed-card-brand">${d._label}</div>
+          <div class="missed-card-arrow">↓ ${d._type==='brand'?'brand name for':'generic name of'}</div>
+          <div class="missed-card-generic">${d._type==='brand'?d.g:d.b}</div>
+          <div class="missed-card-cat">✓ Correct category: <strong>${cat}</strong></div>`;
+      } else {
+        card.innerHTML=`
+          <div class="wrong-label">Missed</div>
+          <div class="missed-card-brand">${d.b}</div>
+          <div class="missed-card-arrow">↓ generic name</div>
+          <div class="missed-card-generic">${d.g}</div>
+          <div class="missed-card-cat">✓ Correct category: <strong>${cat}</strong></div>`;
+      }
+      body.appendChild(card);
+    });
+  });
+
+  showScreen('reviewScreen');
+}
+
+// Map each mode to its quiz screen so Review → Back always returns correctly
+const MODE_SCREEN = {
+  sort: 'sortScreen',
+  match: 'matchScreen',
+  fitb: 'fitbScreen',
+  speed: 'speedScreen',
+  ctrl: 'ctrlScreen',
+};
+function closeReview(){
+  document.getElementById('resultOverlay').classList.add('show');
+  showScreen(MODE_SCREEN[lastResultMode] || 'sortScreen');
+}
+
+async function saveScore(){
+  const name=document.getElementById('playerName').value.trim();
+  if(!name){document.getElementById('playerName').focus();return;}
+  if(!lastResult) return;
+
+  const entry={
+    name,
+    pts: lastResult.pts,
+    pct: lastResult.pct,
+    right: lastResult.right,
+    tot: lastResult.tot,
+    timeSec: lastResult.timeSec,
+    cat: lastResult.cat,
+    mode: lastResult.mode,
+    label: lastResult.label,
+    date: new Date().toLocaleDateString(),
+    id: Date.now()
+  };
+
+  // Always save locally
+  const arr = loadScoresLocal(lastResult.mode);
+  arr.push(entry);
+  arr.sort((a,b)=>b.pts-a.pts);
+  if(arr.length>100) arr.length=100;
+  saveScoresLocal(lastResult.mode, arr);
+  window._lastId = entry.id;
+
+  const sb=document.getElementById('saveBtn');
+  sb.disabled=true; sb.textContent='Saving…';
+
+  // Also save globally if connected
+  if(_db){
+    await saveScoreGlobal(entry);
+    sb.textContent='✓ Saved Globally';
+    toast(`🌐 Score saved globally for ${name}!`);
+  } else {
+    sb.textContent='✓ Saved';
+    toast(`Score saved for ${name}!`);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   LEADERBOARD  —  local (localStorage) + optional Firebase global
+═══════════════════════════════════════════════════════════ */
+
+// ── localStorage keys (one per mode) ────────────────────────────────────────
+const LS_KEYS = {
+  sort:  'rxsort_sort_v1',
+  match: 'rxsort_match_v1',
+  fitb:  'rxsort_fitb_v1',
+  speed: 'rxsort_speed_v1',
+  ctrl:  'rxsort_ctrl_v1',
+};
+
+function loadScoresLocal(mode){
+  try{ return JSON.parse(localStorage.getItem(LS_KEYS[mode]||LS_KEYS.sort))||[]; }catch{ return []; }
+}
+function saveScoresLocal(mode,arr){
+  try{ localStorage.setItem(LS_KEYS[mode]||LS_KEYS.sort, JSON.stringify(arr)); }catch{}
+}
+
+// ── Firebase state ───────────────────────────────────────────────────────────
+let _db = null;            // Firestore db instance (null = not connected)
+let lbScope = 'local';     // 'local' | 'global'
+let _fbUnsubscribe = null; // live listener cleanup fn
+const LS_FB_CONFIG = 'rxsort_fb_config';
+
+async function initFirebase(){
+  const raw = localStorage.getItem(LS_FB_CONFIG);
+  if(!raw) return;
+  try {
+    const cfg = JSON.parse(raw);
+    // Use compat SDK globals loaded via <script> tags — works from file:// URLs
+    if(!window.firebase) throw new Error('Firebase SDK not loaded — check internet connection');
+    if(!firebase.apps.length) firebase.initializeApp(cfg);
+    _db = firebase.firestore();
+    lbScope = 'global';
+    updateLBScopeUI();
+    console.log('Firebase connected ✓');
+  } catch(e){
+    console.warn('Firebase init failed:', e);
+    _db = null;
+  }
+}
+
+function saveFBConfig(){
+  const raw = document.getElementById('fbConfigInput').value.trim();
+  if(!raw){ toast('Please paste your Firebase config first'); return; }
+  let cfg;
+  try {
+    // Step 1: strip comments and import/export lines, then find the {...} object
+    const stripped = raw
+      .split('\n')
+      .filter(line => {
+        const t = line.trim();
+        return !t.startsWith('//') && !t.startsWith('import ') && !t.startsWith('export ') && !t.startsWith('const app') && !t.startsWith('const analytics');
+      })
+      .join('\n');
+
+    const braceStart = stripped.indexOf('{');
+    const braceEnd   = stripped.lastIndexOf('}');
+    if(braceStart===-1 || braceEnd===-1) throw new Error('No { } object block found');
+    let objStr = stripped.slice(braceStart, braceEnd+1);
+
+    // Step 2: convert JS object literal → valid JSON
+    objStr = objStr
+      .replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":')  // quote unquoted keys
+      .replace(/:\s*\'([^\'\\]*)\'/g, ':"$1"')                     // single → double quotes
+      .replace(/,\s*([}\]])/g, '$1');                                  // trailing commas
+
+    cfg = JSON.parse(objStr);
+    if(!cfg.apiKey)     throw new Error('Missing apiKey');
+    if(!cfg.projectId)  throw new Error('Missing projectId');
+  } catch(e) {
+    toast('Config error: ' + e.message + ' — copy the whole firebaseConfig block'); 
+    console.error('FB config parse error:', e, '\nRaw input:', raw);
+    return;
+  }
+  localStorage.setItem(LS_FB_CONFIG, JSON.stringify(cfg));
+  closeFBBanner();
+  sessionStorage.setItem('fbBannerDismissed','1');
+  toast('Connecting to Firebase…');
+  initFirebase().then(()=>{
+    if(_db){ toast('🌐 Global leaderboard connected!'); renderLB(); }
+    else    { toast('Connection failed — check browser console for details'); }
+  });
+}
+
+function closeFBBanner(){
+  document.getElementById('fbSetupBanner').style.display='none';
+  sessionStorage.setItem('fbBannerDismissed','1');
+}
+
+function disconnectFirebase(){
+  if(_fbUnsubscribe){ _fbUnsubscribe(); _fbUnsubscribe=null; }
+  _db=null; lbScope='local'; updateLBScopeUI();
+  localStorage.removeItem(LS_FB_CONFIG);
+  toast('Disconnected from global leaderboard');
+  renderLB();
+}
+
+function toggleLBScope(){
+  if(!_db){
+    // Not connected — show setup banner
+    document.getElementById('fbSetupBanner').style.display='';
+    return;
+  }
+  lbScope = lbScope==='global' ? 'local' : 'global';
+  updateLBScopeUI();
+  renderLB();
+}
+
+function updateLBScopeUI(){
+  const btn = document.getElementById('lbGlobalBtn');
+  const sub = document.getElementById('lbSubtitle');
+  const clearBtn = document.getElementById('lbClearBtn');
+  if(lbScope==='global' && _db){
+    btn.classList.add('active');
+    sub.innerHTML = 'Top Scores — Global <span class="lb-scope-badge global">🌐 LIVE</span>';
+    clearBtn.style.display = 'none'; // don't let users nuke others' scores
+  } else {
+    btn.classList.remove('active');
+    sub.innerHTML = 'Top Scores — This Device <span class="lb-scope-badge local">📱 LOCAL</span>';
+    clearBtn.style.display = '';
+  }
+}
+
+// ── Save score (local always; global if connected) ───────────────────────────
+async function saveScoreGlobal(entry){
+  if(!_db) return;
+  try {
+    await _db.collection('scores').add(entry);
+  } catch(e){ console.warn('Firestore write failed:', e); }
+}
+
+// ── LB state ─────────────────────────────────────────────────────────────────
+let lbActiveMode='sort';
+let lbCatFilter='all';
+
+function switchLBTab(mode){
+  lbActiveMode=mode; lbCatFilter='all';
+  ['Sort','Match','FITB','Speed','Ctrl'].forEach(m=>{
+    const el=document.getElementById('lbTab'+m);
+    if(el) el.classList.toggle('active', mode===m.toLowerCase());
+  });
+  renderLB();
+}
+
+async function renderLB(){
+  const listEl = document.getElementById('lbList');
+  const filterEl = document.getElementById('lbFilter');
+  listEl.innerHTML = '<div class="lb-loading"><span class="lb-loading-spin">⏳</span>Loading…</div>';
+  filterEl.innerHTML = '';
+
+  let rows = [];
+
+  if(lbScope==='global' && _db){
+    try {
+      let q = _db.collection('scores')
+        .where('mode','==', lbActiveMode)
+        .orderBy('pts','desc')
+        .limit(100);
+      if(lbCatFilter!=='all'){
+        q = _db.collection('scores')
+          .where('mode','==', lbActiveMode)
+          .where('cat','==', lbCatFilter)
+          .orderBy('pts','desc')
+          .limit(100);
+      }
+      const snap = await q.get();
+      rows = snap.docs.map(d=>({id:d.id,...d.data()}));
+    } catch(e){
+      console.warn('Firestore read failed:', e);
+      listEl.innerHTML=`<div class="lb-empty">⚠️ Could not load scores.<br><small>${e.message}</small></div>`;
+      return;
+    }
+  } else {
+    rows = loadScoresLocal(lbActiveMode);
+    if(lbCatFilter!=='all') rows = rows.filter(s=>s.cat===lbCatFilter);
+  }
+
+  // Build category filter chips from the full unfiltered set
+  const allForMode = lbScope==='global' ? rows : loadScoresLocal(lbActiveMode);
+  const catKeys = ['all',...new Set(allForMode.map(s=>s.cat).filter(Boolean))];
+  filterEl.innerHTML='';
+  catKeys.forEach(c=>{
+    const btn=document.createElement('button');
+    btn.className='lb-filter-btn'+(c===lbCatFilter?' active':'');
+    btn.textContent=c==='all'?'All':c;
+    btn.onclick=()=>{lbCatFilter=c; renderLB();};
+    filterEl.appendChild(btn);
+  });
+
+  listEl.innerHTML='';
+  if(!rows.length){
+    listEl.innerHTML=`<div class="lb-empty">No scores yet!<br>${lbScope==='global'?'Be the first to submit a score.':'Complete a quiz to appear here.'}</div>`;
+    return;
+  }
+
+  rows.forEach((s,i)=>{
+    const r=i+1;
+    const rc=r===1?'gold-row':r===2?'silver-row':r===3?'bronze-row':'';
+    const ri=r===1?'🥇':r===2?'🥈':r===3?'🥉':r;
+    const hi=s.id&&s.id===window._lastId;
+    const row=document.createElement('div');
+    row.className=`lb-row ${rc}${hi?' highlight':''}`;
+    row.innerHTML=`
+      <div class="lb-rank ${r>3?'other':''}">${ri}</div>
+      <div class="lb-info">
+        <div class="lb-name">${esc(s.name)}</div>
+        <div class="lb-meta">${s.cat==='all'?'All Cats':s.cat} · ${s.label||s.mode} · ${s.date||''}</div>
+      </div>
+      <div class="lb-score-col">
+        <div class="lb-pts">${(s.pts||0).toLocaleString()}</div>
+        <div class="lb-pct">${s.pct||0}% · ${fmtTime(s.timeSec||0)}</div>
+      </div>`;
+    listEl.appendChild(row);
+  });
+}
+
+function clearLBData(){
+  if(lbScope==='global'){ toast("Can't clear the global board — switch to local first."); return; }
+  if(!confirm('Clear your local scores on this device?')) return;
+  Object.values(LS_KEYS).forEach(k=>localStorage.removeItem(k));
+  window._lastId=null; renderLB(); toast('Local scores cleared.');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BOOT & CATEGORY PICKER
+═══════════════════════════════════════════════════════════ */
+const ALL_CATS = Object.keys(DATA);
+
+let sortSelectedCats=null, matchSelectedCats=null, ultimateSelectedCats=null;
+let fitbSelectedCats=null, speedSelectedCats=null;
+let activePicker='sort';
+
+const _selMap={
+  sort:()=>sortSelectedCats, match:()=>matchSelectedCats, ultimate:()=>ultimateSelectedCats,
+  fitb:()=>fitbSelectedCats, speed:()=>speedSelectedCats
+};
+const _setMap={
+  sort:v=>{sortSelectedCats=v;}, match:v=>{matchSelectedCats=v;}, ultimate:v=>{ultimateSelectedCats=v;},
+  fitb:v=>{fitbSelectedCats=v;}, speed:v=>{speedSelectedCats=v;}
+};
+const _countIdMap={sort:'sortSelCount',match:'matchSelCount',ultimate:'ultimateSelCount',
+                   fitb:'fitbSelCount',speed:'speedSelCount'};
+
+function getActiveCats(mode){ const s=_selMap[mode]?.(); return s===null||s===undefined?ALL_CATS:s; }
+
+function openPicker(mode){
+  activePicker=mode;
+  const sel=_selMap[mode]?.()??null;
+  const list=document.getElementById('pickerList'); list.innerHTML='';
+  ALL_CATS.forEach(cat=>{
+    const isSel=sel===null||sel.includes(cat);
+    const item=document.createElement('div');
+    item.className='picker-item'+(isSel?' selected':''); item.dataset.cat=cat;
+    item.innerHTML=`<div class="picker-item-icon">${ICONS[cat]||'💊'}</div>
+      <div><div class="picker-item-name">${cat}</div><div class="picker-item-sub">${SUBS[cat]||''} · ${DATA[cat].length} drugs</div></div>
+      <div class="picker-item-check">${isSel?'✓':''}</div>`;
+    item.onclick=()=>pickerToggle(cat,item);
+    list.appendChild(item);
+  });
+  document.getElementById('pickerOverlay').classList.add('show');
+  document.getElementById('pickerSheet').classList.add('show');
+}
+
+function closePicker(){
+  document.getElementById('pickerOverlay').classList.remove('show');
+  document.getElementById('pickerSheet').classList.remove('show');
+  updatePickerBtn(activePicker);
+}
+
+function pickerToggle(cat,item){
+  let sel=_selMap[activePicker]?.()??null;
+  if(sel===null) sel=[...ALL_CATS];
+  const idx=sel.indexOf(cat);
+  if(idx>=0) sel.splice(idx,1); else sel.push(cat);
+  if(sel.length===ALL_CATS.length) sel=null;
+  if(sel!==null&&sel.length===0){toast('Select at least one category');return;}
+  _setMap[activePicker]?.(sel);
+  item.classList.toggle('selected',sel===null||sel.includes(cat));
+  item.querySelector('.picker-item-check').textContent=(sel===null||sel.includes(cat))?'✓':'';
+}
+
+function pickerSelectAll(){
+  _setMap[activePicker]?.(null);
+  document.querySelectorAll('.picker-item').forEach(el=>{
+    el.classList.add('selected'); el.querySelector('.picker-item-check').textContent='✓';
+  });
+}
+
+function pickerClearAll(){
+  const first=ALL_CATS[0];
+  _setMap[activePicker]?.([first]);
+  document.querySelectorAll('.picker-item').forEach(el=>{
+    const iF=el.dataset.cat===first;
+    el.classList.toggle('selected',iF);
+    el.querySelector('.picker-item-check').textContent=iF?'✓':'';
+  });
+}
+
+function updatePickerBtn(mode){
+  const sel=_selMap[mode]?.()??null;
+  const el=document.getElementById(_countIdMap[mode]);
+  if(el) el.textContent=sel===null?'All':`${sel.length} selected`;
+}
+
+(function boot(){ initFirebase(); })();
+
+/* ═══════════════════════════════════════════════════════════
+   WEAK-SPOT TRACKING  (persisted in localStorage)
+═══════════════════════════════════════════════════════════ */
+const LS_WS='rxsort_weakspots_v1';
+
+function wsLoad(){ try{return JSON.parse(localStorage.getItem(LS_WS))||{};}catch{return{};} }
+function wsSave(d){ try{localStorage.setItem(LS_WS,JSON.stringify(d));}catch{} }
+
+// Record result for each category from any mode
+function wsRecord(missedArr, totalByCat){
+  const d=wsLoad();
+  Object.entries(totalByCat).forEach(([cat,tot])=>{
+    if(!d[cat]) d[cat]={seen:0,missed:0};
+    d[cat].seen+=tot;
+    d[cat].missed+=missedArr.filter(m=>m.cat===cat).length;
+  });
+  wsSave(d);
+}
+
+function renderDash(){
+  const d=wsLoad();
+  const body=document.getElementById('dashBody');
+  body.innerHTML='';
+  if(!Object.keys(d).length){
+    body.innerHTML=`<div style="text-align:center;padding:60px 20px;color:var(--muted);font-size:0.95rem;">
+      Complete some quizzes first — your category accuracy will show up here.</div>`;
+    return;
+  }
+  const cats=Object.entries(d).map(([cat,v])=>({cat,seen:v.seen,missed:v.missed,
+    pct:v.seen?Math.round(((v.seen-v.missed)/v.seen)*100):100}));
+  cats.sort((a,b)=>a.pct-b.pct);
+
+  const weak=cats.filter(c=>c.pct<70);
+  const ok=cats.filter(c=>c.pct>=70&&c.pct<90);
+  const strong=cats.filter(c=>c.pct>=90);
+
+  function section(title,color,items){
+    if(!items.length) return;
+    const hd=document.createElement('div');
+    hd.style.cssText=`font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.6rem;letter-spacing:3px;text-transform:uppercase;color:${color};margin:16px 0 8px;`;
+    hd.textContent=title; body.appendChild(hd);
+    items.forEach(({cat,seen,missed,pct})=>{
+      const bar=document.createElement('div');
+      bar.style.cssText='background:var(--white);border:1.5px solid var(--slate);border-radius:13px;padding:13px 15px;margin-bottom:8px;';
+      const barColor=pct>=90?'var(--correct)':pct>=70?'var(--gold)':'var(--wrong)';
+      bar.innerHTML=`
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:1rem;">${ICONS[cat]||'💊'}</span>
+            <div>
+              <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.9rem;color:var(--navy);">${cat}</div>
+              <div style="font-size:0.62rem;color:var(--muted);">${seen} seen · ${missed} missed</div>
+            </div>
+          </div>
+          <div style="font-family:'Playfair Display',serif;font-weight:900;font-size:1.4rem;color:${barColor};">${pct}%</div>
+        </div>
+        <div style="height:6px;background:var(--slate);border-radius:3px;overflow:hidden;">
+          <div style="height:100%;width:${pct}%;background:${barColor};border-radius:3px;transition:width 0.6s;"></div>
+        </div>`;
+      body.appendChild(bar);
+    });
+  }
+
+  section('⚠️ Needs Work (below 70%)', 'var(--wrong)', weak);
+  section('📈 Getting There (70–89%)', 'var(--gold)', ok);
+  section('✅ Strong (90%+)', 'var(--correct)', strong);
+
+  const resetBtn=document.createElement('button');
+  resetBtn.style.cssText='margin-top:20px;width:100%;padding:12px;background:var(--slate);border:none;border-radius:10px;font-family:\'Barlow Condensed\',sans-serif;font-weight:700;font-size:0.8rem;letter-spacing:1px;color:var(--muted);cursor:pointer;';
+  resetBtn.textContent='Reset Dashboard Data';
+  resetBtn.onclick=()=>{if(confirm('Clear all weak spot data?')){localStorage.removeItem(LS_WS);renderDash();}};
+  body.appendChild(resetBtn);
+}
+
+// Hook into result saving — call wsRecord after every quiz
+function wsFromResult(r){
+  const totalByCat={};
+  const missed=r.missed||[];
+  // Build total per cat from the active pool
+  if(r.mode==='sort'){
+    sCats.forEach(c=>{ totalByCat[c]=(sUltimate?DATA[c].length*2:DATA[c].length); });
+  } else if(r.mode==='match'){
+    mPairs.forEach(p=>{ totalByCat[p.cat]=(totalByCat[p.cat]||0)+1; });
+  } else if(r.mode==='tf'||r.mode==='fitb'||r.mode==='speed'){
+    r.allItems?.forEach(item=>{ totalByCat[item.cat]=(totalByCat[item.cat]||0)+1; });
+  }
+  wsRecord(missed, totalByCat);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FILL IN THE BLANK MODE
+═══════════════════════════════════════════════════════════ */
+let fitbItems=[], fitbIdx=0, fitbScore={pts:0,combo:1}, fitbCorrectCount=0;
+let fitbAnswered=false, fitbAllItems=[];
+
+function startFITB(){
+  const cats=getActiveCats('fitb');
+  let pool=[];
+  cats.forEach(c=>DATA[c].forEach((d,i)=>pool.push({...d,cat:c,id:`${c}__${i}`})));
+  pool=shuffle(pool);
+  fitbAllItems=pool.slice(0,20).map(d=>{
+    const dir = fitbDir==='mixed'?(Math.random()<0.5?'brand2gen':'gen2brand'):fitbDir;
+    return {...d,dir};
+  });
+  fitbItems=[...fitbAllItems]; fitbIdx=0;
+  fitbScore={pts:0,combo:1}; fitbCorrectCount=0; fitbAnswered=false; fitbMissedList=[];
+  const label=fitbSelectedCats===null?'All Categories':cats.length===1?cats[0]:`${cats.length} Categories`;
+  document.getElementById('fitbQhCat').textContent=label;
+  document.getElementById('fitbPts').textContent='0';
+  document.getElementById('fitbCombo').textContent='×1';
+  document.getElementById('fitbCorrect').textContent='0';
+  timerSecs.fitb=0; startTimer('fitb');
+  showScreen('fitbScreen');
+  fitbShowQuestion();
+}
+
+function fitbShowQuestion(){
+  if(fitbIdx>=fitbItems.length){ fitbFinish(); return; }
+  fitbAnswered=false;
+  const item=fitbItems[fitbIdx];
+  const prompt=item.dir==='brand2gen'?'What is the generic name for:':'What is the brand name for:';
+  const word=item.dir==='brand2gen'?item.b:item.g;
+  document.getElementById('fitbPrompt').textContent=prompt;
+  document.getElementById('fitbWord').textContent=word;
+  document.getElementById('fitbInput').value='';
+  document.getElementById('fitbInput').style.borderColor='';
+  document.getElementById('fitbInput').style.background='';
+  document.getElementById('fitbFeedback').textContent='';
+  document.getElementById('fitbFeedback').style.background='';
+  document.getElementById('fitbNextBtn').style.display='none';
+  document.getElementById('fitbQ').textContent=`${fitbIdx+1}/${fitbItems.length}`;
+  document.getElementById('fitbPFill').style.width=`${(fitbIdx/fitbItems.length)*100}%`;
+  setTimeout(()=>document.getElementById('fitbInput').focus(),100);
+}
+
+function fitbSubmit(){
+  if(fitbAnswered) return;
+  const item=fitbItems[fitbIdx];
+  const answer=document.getElementById('fitbInput').value.trim();
+  if(!answer) return;
+  fitbAnswered=true;
+  const correct=item.dir==='brand2gen'?item.g:item.b;
+  const norm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'').trim();
+  const isCorrect=norm(answer)===norm(correct);
+  const inp=document.getElementById('fitbInput');
+  const fb=document.getElementById('fitbFeedback');
+  if(isCorrect){
+    inp.style.borderColor='var(--correct)'; inp.style.background='var(--correct-bg)';
+    fb.style.color='var(--correct)'; fb.style.background='';
+    fb.textContent=`✓ Correct! +${100*fitbScore.combo} pts`;
+    fitbScore.pts+=100*fitbScore.combo;
+    if(fitbScore.combo<8) fitbScore.combo++;
+    fitbCorrectCount++;
+    if(fitbScore.combo>=3) showCombo(`×${fitbScore.combo} COMBO!`);
+  } else {
+    inp.style.borderColor='var(--wrong)'; inp.style.background='var(--wrong-bg)';
+    fb.style.color='var(--wrong)'; fb.style.background='var(--wrong-bg)';
+    fb.textContent=`✗ Correct answer: ${correct}`;
+    fitbScore.combo=1; fitbScore.pts=Math.max(0,fitbScore.pts-50);
+    fitbMissedList.push({b:item.b,g:item.g,cat:item.cat});
+  }
+  document.getElementById('fitbPts').textContent=fitbScore.pts.toLocaleString();
+  document.getElementById('fitbCombo').textContent=`×${fitbScore.combo}`;
+  document.getElementById('fitbCorrect').textContent=fitbCorrectCount;
+  document.getElementById('fitbNextBtn').style.display='';
+  if(isCorrect) setTimeout(fitbNext, 1800);
+}
+
+function fitbNext(){
+  fitbIdx++; fitbShowQuestion();
+}
+
+function fitbFinish(){
+  stopTimer('fitb');
+  const pct=Math.round(fitbCorrectCount/fitbItems.length*100);
+  wsFromResultSimple('fitb', fitbAllItems, fitbMissedList);
+  lastResultMode='fitb';
+  showResult({right:fitbCorrectCount,wrong:fitbItems.length-fitbCorrectCount,tot:fitbItems.length,
+    pct,pts:fitbScore.pts,timeBonus:0,timeSec:timerSecs.fitb||0,cat:'mixed',
+    mode:'fitb',label:'Fill in Blank',missed:fitbMissedList,allItems:fitbAllItems});
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SPEED ROUND MODE
+═══════════════════════════════════════════════════════════ */
+let speedItems=[], speedIdx=0, speedScore={pts:0,combo:1}, speedCorrectCount=0;
+let speedAnswered=false, speedStartTime=0, speedAllItems=[], speedMissedList=[];
+
+function startSpeed(){
+  const cats=getActiveCats('speed');
+  let pool=[];
+  cats.forEach(c=>DATA[c].forEach((d,i)=>pool.push({...d,cat:c,id:`${c}__${i}`})));
+  pool=shuffle(pool);
+  speedAllItems=pool.slice(0,speedQCount);
+  speedItems=[...speedAllItems]; speedIdx=0;
+  speedScore={pts:0,combo:1}; speedCorrectCount=0; speedMissedList=[];
+  const label=speedSelectedCats===null?'All Categories':cats.length===1?cats[0]:`${cats.length} Categories`;
+  document.getElementById('speedQhCat').textContent=label;
+  document.getElementById('speedPts').textContent='0';
+  document.getElementById('speedCombo').textContent='×1';
+  document.getElementById('speedCorrect').textContent='0';
+  timerSecs.speed=0; startTimer('speed');
+  showScreen('speedScreen');
+  speedShowQuestion();
+}
+
+function speedShowQuestion(){
+  if(speedIdx>=speedItems.length){ speedFinish(); return; }
+  speedAnswered=false;
+  speedStartTime=Date.now();
+  const item=speedItems[speedIdx];
+  // Show brand name; pick 3 wrong category distractors
+  const showGeneric=Math.random()<0.4; // 40% show generic
+  const displayName=showGeneric?item.g:item.b;
+  document.getElementById('speedDrug').textContent=displayName;
+  document.getElementById('speedQ').textContent=`${speedIdx+1}/${speedItems.length}`;
+  document.getElementById('speedPFill').style.width=`${(speedIdx/speedItems.length)*100}%`;
+  document.getElementById('speedFeedback').textContent='';
+
+  // Build 4 options: correct + 3 random wrong cats
+  const wrongCats=shuffle(ALL_CATS.filter(c=>c!==item.cat)).slice(0,3);
+  const options=shuffle([item.cat,...wrongCats]);
+
+  const optDiv=document.getElementById('speedOptions');
+  optDiv.innerHTML='';
+  options.forEach(cat=>{
+    const btn=document.createElement('button');
+    btn.className='speed-opt';
+    btn.textContent=`${ICONS[cat]||'💊'} ${cat}`;
+    btn.onclick=()=>speedAnswer(cat, item.cat, btn, options);
+    optDiv.appendChild(btn);
+  });
+}
+
+function speedAnswer(chosen, correct, btnEl, allOpts){
+  if(speedAnswered) return;
+  speedAnswered=true;
+  const elapsed=Math.round((Date.now()-speedStartTime)/100)/10;
+  const isCorrect=chosen===correct;
+  const fb=document.getElementById('speedFeedback');
+  const optDiv=document.getElementById('speedOptions');
+
+  if(isCorrect){
+    const speedBonus=Math.max(0,Math.round((3-elapsed)*20)); // faster = more points
+    const pts=100*speedScore.combo+speedBonus;
+    speedScore.pts+=pts;
+    if(speedScore.combo<8) speedScore.combo++;
+    speedCorrectCount++;
+    btnEl.classList.add('correct');
+    fb.style.color='var(--correct)';
+    fb.textContent=`✓ Correct! +${pts}pts (${elapsed}s)`;
+    if(speedScore.combo>=3) showCombo(`×${speedScore.combo} COMBO!`);
+  } else {
+    speedScore.combo=1; speedScore.pts=Math.max(0,speedScore.pts-50);
+    btnEl.classList.add('wrong');
+    speedMissedList.push({b:speedItems[speedIdx].b,g:speedItems[speedIdx].g,cat:speedItems[speedIdx].cat});
+    // Reveal correct
+    optDiv.querySelectorAll('.speed-opt').forEach(b=>{
+      if(b.textContent.includes(correct)) b.classList.add('reveal');
+    });
+    fb.style.color='var(--wrong)';
+    fb.textContent=`✗ ${speedItems[speedIdx].b} → ${correct}`;
+  }
+  document.getElementById('speedPts').textContent=speedScore.pts.toLocaleString();
+  document.getElementById('speedCombo').textContent=`×${speedScore.combo}`;
+  document.getElementById('speedCorrect').textContent=speedCorrectCount;
+  setTimeout(()=>{ speedIdx++; speedShowQuestion(); },1200);
+}
+
+function speedFinish(){
+  stopTimer('speed');
+  const pct=Math.round(speedCorrectCount/speedItems.length*100);
+  wsFromResultSimple('speed', speedAllItems, speedMissedList);
+  lastResultMode='speed';
+  showResult({right:speedCorrectCount,wrong:speedItems.length-speedCorrectCount,tot:speedItems.length,
+    pct,pts:speedScore.pts,timeBonus:0,timeSec:timerSecs.speed||0,cat:'mixed',
+    mode:'speed',label:'Speed Round',missed:speedMissedList,allItems:speedAllItems});
+}
+
+// shared weak-spot helper for modes that don't use sCats/mPairs
+function wsFromResultSimple(mode, allItems, missed){
+  const totalByCat={};
+  allItems.forEach(item=>{ totalByCat[item.cat]=(totalByCat[item.cat]||0)+1; });
+  wsRecord(missed, totalByCat);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CONTROLLED SUBSTANCES MODE
+═══════════════════════════════════════════════════════════ */
+
+// DEA Schedule data — separate from the main drug DATA object
+const CTRL_SCHEDULES = ['C-II','C-III','C-IV','C-V'];
+const CTRL_SCHEDULE_COLORS = {
+  'C-II':  {bg:'#fee2e2', border:'#ef4444', text:'#b91c1c', header:'#dc2626'},
+  'C-III': {bg:'#ffedd5', border:'#f97316', text:'#c2410c', header:'#ea580c'},
+  'C-IV':  {bg:'#fef9c3', border:'#eab308', text:'#854d0e', header:'#ca8a04'},
+  'C-V':   {bg:'#dcfce7', border:'#22c55e', text:'#15803d', header:'#16a34a'},
+};
+const CTRL_DATA = {
+  'C-II': [
+    {b:'Adderall',                      g:'Amphetamine'},
+    {b:'Concerta / Ritalin',            g:'Methylphenidate'},
+    {b:'Vyvanse',                       g:'Lisdexamfetamine'},
+    {b:'Focalin',                       g:'Dexmethylphenidate'},
+    {b:'Dexedrine',                     g:'Dextroamphetamine'},
+    {b:'Demerol',                       g:'Meperidine'},
+    {b:'Duragesic / Actiq / Subsys',    g:'Fentanyl'},
+    {b:'Dilaudid',                      g:'Hydromorphone'},
+    {b:'Norco / Vicodin',               g:'Hydrocodone / Acetaminophen'},
+    {b:'MS Contin / Kadian',            g:'Morphine'},
+    {b:'OxyContin',                     g:'Oxycodone'},
+    {b:'Percocet / Endocet',            g:'Oxycodone / Acetaminophen'},
+    {b:'Tussionex',                     g:'Hydrocodone / Chlorpheniramine'},
+    {b:'Hydromet',                      g:'Hydrocodone / Homatropine'},
+    {b:'Dolophine',                     g:'Methadone'},
+  ],
+  'C-III': [
+    {b:'Androgel',                      g:'Testosterone'},
+    {b:'Tylenol w/ Codeine #3 & #4',   g:'Acetaminophen / Codeine'},
+    {b:'Suboxone',                      g:'Buprenorphine / Naloxone'},
+    {b:'Subutex',                       g:'Buprenorphine'},
+    {b:'Fioricet',                      g:'Butalbital / Acetaminophen / Caffeine'},
+    {b:'Fiorinal',                      g:'Butalbital / Aspirin / Caffeine'},
+  ],
+  'C-IV': [
+    {b:'Ativan',                        g:'Lorazepam'},
+    {b:'Xanax',                         g:'Alprazolam'},
+    {b:'Valium',                        g:'Diazepam'},
+    {b:'Klonopin',                      g:'Clonazepam'},
+    {b:'Ambien',                        g:'Zolpidem'},
+    {b:'Lunesta',                       g:'Eszopiclone'},
+    {b:'Restoril',                      g:'Temazepam'},
+    {b:'Sonata',                        g:'Zaleplon'},
+    {b:'Soma',                          g:'Carisoprodol'},
+    {b:'Ultracet',                      g:'Tramadol / Acetaminophen'},
+    {b:'Ultram',                        g:'Tramadol'},
+    {b:'Luminal',                       g:'Phenobarbital'},
+  ],
+  'C-V': [
+    {b:'Cheratussin AC / Robitussin AC',g:'Guaifenesin / Codeine'},
+    {b:'Phenergan w/ Codeine',          g:'Promethazine / Codeine'},
+    {b:'Lomotil',                       g:'Diphenoxylate / Atropine'},
+    {b:'Lyrica',                        g:'Pregabalin'},
+    {b:'Neurontin',                     g:'Gabapentin'},
+  ],
+};
+
+let ctrlCardMode = 'brand';  // 'brand' | 'generic' | 'both'
+function pickCtrlCardMode(m){
+  ctrlCardMode = m;
+  document.querySelectorAll('.card-mode-tile[data-cctrl]').forEach(t=>t.classList.toggle('active', t.dataset.cctrl===m));
+  const tip = document.getElementById('ctrlBothTip');
+  if(tip) tip.style.display = m==='both' ? '' : 'none';
+}
+
+let ctrlBank=[], ctrlPlaced={}, ctrlChecked=false, ctrlSelected=new Set(), ctrlBothMode=false;
+
+function startCtrl(){
+  ctrlBothMode = (ctrlCardMode === 'both');
+  ctrlChecked = false; ctrlSelected = new Set();
+  ctrlBank = []; ctrlPlaced = {};
+
+  CTRL_SCHEDULES.forEach(sched => {
+    ctrlPlaced[sched] = [];
+    CTRL_DATA[sched].forEach((d, i) => {
+      if(ctrlBothMode){
+        ctrlBank.push({...d, sched, id:`${sched}__${i}__b`, _label:d.b, _type:'brand'});
+        ctrlBank.push({...d, sched, id:`${sched}__${i}__g`, _label:d.g, _type:'generic'});
+      } else {
+        const label = ctrlCardMode==='generic' ? d.g : d.b;
+        ctrlBank.push({...d, sched, id:`${sched}__${i}`, _label:label, _type:ctrlCardMode});
+      }
+    });
+  });
+  ctrlBank = shuffle(ctrlBank);
+
+  document.getElementById('ctrlQhCat').textContent = ctrlBothMode ? 'Brand + Generic — Both Modes' : `${ctrlCardMode==='generic'?'Generic':'Brand'} Names`;
+  document.getElementById('ctrlPts').textContent='0';
+  document.getElementById('ctrlCombo').textContent='×1';
+  timerSecs.ctrl=0; startTimer('ctrl');
+  scores.ctrl = {pts:0, combo:1};
+  showScreen('ctrlScreen');
+  ctrlRefresh();
+}
+
+function ctrlRefresh(){ ctrlUpdateStats(); ctrlRenderBank(); ctrlRenderCats(); }
+
+function ctrlRenderBank(){
+  const el = document.getElementById('ctrlBank'); el.innerHTML='';
+  document.getElementById('ctrlBankBadge').textContent = ctrlBank.length;
+  const badge = document.getElementById('ctrlMultiSelBadge');
+  ctrlSelected.size > 0 ? (badge.textContent=`${ctrlSelected.size} selected`, badge.classList.add('show')) : badge.classList.remove('show');
+  if(!ctrlBank.length){ el.innerHTML='<div class="bank-empty">All placed! ✓</div>'; return; }
+  ctrlBank.forEach(item => {
+    const d = document.createElement('div');
+    const isSel = ctrlSelected.has(item.id);
+    // In "both" mode, add a subtle brand/generic type tag so students know
+    // which name type they're sorting — matches the Ultimate mode visual style
+    if(ctrlBothMode){
+      d.className = `drug-card ult-${item._type}${isSel?' multi-selected':''}`;
+      d.innerHTML = `<div class="dc-type-tag">${item._type}</div><div class="dc-brand">${item._label}</div>`;
+    } else {
+      d.className = `drug-card${isSel?' multi-selected':''}`;
+      d.innerHTML = `<div class="dc-brand">${item._label}</div>`;
+    }
+    if(isSel){ const chk=document.createElement('div'); chk.className='multi-check'; chk.textContent='✓'; d.appendChild(chk); }
+    d.onclick = () => ctrlTapCard(item);
+    el.appendChild(d);
+  });
+}
+
+function ctrlRenderCats(){
+  const wrap = document.getElementById('ctrlCats'); wrap.innerHTML='';
+  CTRL_SCHEDULES.forEach(sched => {
+    const items = ctrlPlaced[sched] || [];
+    const total = ctrlBothMode ? CTRL_DATA[sched].length*2 : CTRL_DATA[sched].length;
+    const pct = total ? Math.round(items.length/total*100) : 0;
+    const col = CTRL_SCHEDULE_COLORS[sched];
+    const block = document.createElement('div');
+    block.className = 'cat-block'; block.dataset.sched = sched;
+    block.innerHTML = `
+      <div class="cat-bar" style="background:${col.header};">
+        <div class="cat-accent" style="background:rgba(0,0,0,0.25);"></div>
+        <div class="cat-bar-content">
+          <div class="cat-emoji">${{'C-II':'🚨','C-III':'🟠','C-IV':'🟡','C-V':'🟢'}[sched]||'💊'}</div>
+          <div class="cat-text">
+            <div class="cat-name">${sched}</div>
+            <div class="cat-sub">${ctrlScheduleLabel(sched)}</div>
+          </div>
+          <div class="cat-right">
+            <div class="cat-tally" style="color:white;">${items.length}/${total}</div>
+            <div class="cat-prog-wrap"><div class="cat-prog-fill" style="width:${pct}%;background:rgba(255,255,255,0.6);"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="drop-zone ${items.length===0?'empty':''}" data-sched="${sched}" style="background:${col.bg};"></div>`;
+    const zone = block.querySelector('.drop-zone');
+    items.forEach(item => zone.appendChild(ctrlMkPlaced(item, sched)));
+    block.onclick = () => { if(ctrlChecked || ctrlSelected.size===0) return; ctrlPlaceMulti(sched); };
+    wrap.appendChild(block);
+  });
+  ctrlSyncProgress();
+}
+
+function ctrlScheduleLabel(sched){
+  const labels = {
+    'C-II':  'Schedule II — Highest abuse potential, no refills',
+    'C-III': 'Schedule III — Moderate dependence risk, 5 refills / 6 mo',
+    'C-IV':  'Schedule IV — Lower abuse potential, 5 refills / 6 mo',
+    'C-V':   'Schedule V — Lowest risk, some OTC availability',
+  };
+  return labels[sched]||'';
+}
+
+function ctrlMkPlaced(item, sched){
+  const d = document.createElement('div');
+  const col = CTRL_SCHEDULE_COLORS[sched];
+  d.className = 'placed';
+  if(ctrlBothMode){
+    d.classList.add(`ult-${item._type||'brand'}`);
+  }
+  if(ctrlChecked){
+    const isRight = item.sched===sched;
+    d.classList.add(isRight?'correct':'wrong');
+    // Always show both names after check so student can learn the pair
+    d.innerHTML = `${item.b}<span class="placed-sep"></span><span class="placed-generic">${item.g}</span>`;
+  } else {
+    d.textContent = item._label;
+    d.onclick = (e) => {
+      e.stopPropagation();
+      if(ctrlChecked) return;
+      ctrlPlaced[sched] = (ctrlPlaced[sched]||[]).filter(i=>i.id!==item.id);
+      ctrlBank.push(item); ctrlSelected.clear(); ctrlRefresh();
+    };
+  }
+  return d;
+}
+
+function ctrlTapCard(item){
+  if(ctrlChecked) return;
+  ctrlSelected.has(item.id) ? ctrlSelected.delete(item.id) : ctrlSelected.add(item.id);
+  ctrlRenderBank();
+  if(ctrlSelected.size>0) document.querySelectorAll('#ctrlCats .cat-block').forEach(b=>{ b.classList.add('targeted'); setTimeout(()=>b.classList.remove('targeted'),350); });
+}
+
+function ctrlPlaceMulti(sched){
+  if(ctrlSelected.size===0) return;
+  const toPlace = ctrlBank.filter(i=>ctrlSelected.has(i.id));
+  ctrlBank = ctrlBank.filter(i=>!ctrlSelected.has(i.id));
+  toPlace.forEach(item=>{ ctrlPlaced[sched]=[...(ctrlPlaced[sched]||[]),{...item,correct:null}]; });
+  ctrlSelected.clear(); ctrlRefresh();
+}
+
+function ctrlCheck(){
+  const tot = CTRL_SCHEDULES.reduce((s,sc)=>s+(ctrlPlaced[sc]||[]).length,0);
+  if(!tot){ toast('Place some cards first!'); return; }
+  stopTimer('ctrl'); ctrlChecked=true;
+  let right=0, wrong=0;
+  scores.ctrl = {pts:0, combo:1};
+  CTRL_SCHEDULES.forEach(sched=>(ctrlPlaced[sched]||[]).forEach(item=>{
+    item.correct = item.sched===sched;
+    // Award points using shared combo logic
+    if(item.correct){
+      const g=100*scores.ctrl.combo; scores.ctrl.pts+=g;
+      if(scores.ctrl.combo<8) scores.ctrl.combo++;
+      if(scores.ctrl.combo>=3) showCombo(`×${scores.ctrl.combo} COMBO!`);
+      right++;
+    } else {
+      scores.ctrl.combo=1; scores.ctrl.pts=Math.max(0,scores.ctrl.pts-50); wrong++;
+    }
+  }));
+  const totalCards = CTRL_SCHEDULES.reduce((s,sc)=>s+(ctrlBothMode?CTRL_DATA[sc].length*2:CTRL_DATA[sc].length),0);
+  const timeBonus = tot===totalCards ? calcTimeBonus(timerSecs.ctrl, totalCards) : 0;
+  scores.ctrl.pts += timeBonus;
+  const pct = Math.round(right/tot*100);
+
+  // Build missed list
+  const missed = [];
+  CTRL_SCHEDULES.forEach(sched=>(ctrlPlaced[sched]||[]).forEach(item=>{
+    if(!item.correct) missed.push({b:item.b, g:item.g, cat:item.sched, _type:item._type, _label:item._label});
+  }));
+
+  // Build per-schedule accuracy for weak spots
+  const totalByCat={};
+  CTRL_SCHEDULES.forEach(sc=>{ totalByCat[sc] = ctrlBothMode ? CTRL_DATA[sc].length*2 : CTRL_DATA[sc].length; });
+  wsRecord(missed, totalByCat);
+
+  ctrlRenderCats();
+  document.getElementById('ctrlPts').textContent = scores.ctrl.pts.toLocaleString();
+  document.getElementById('ctrlCombo').textContent = `×${scores.ctrl.combo}`;
+
+  lastResultMode = 'ctrl';
+  showResult({
+    right, wrong, tot, pct,
+    pts: scores.ctrl.pts, timeBonus, timeSec: timerSecs.ctrl,
+    cat: 'Controlled Substances',
+    mode: 'ctrl',
+    label: ctrlBothMode ? 'Controlled — Both' : `Controlled — ${ctrlCardMode==='generic'?'Generic':'Brand'}`,
+    missed,
+    allItems: CTRL_SCHEDULES.flatMap(sc=>(ctrlPlaced[sc]||[]))
+  });
+}
+
+function ctrlReveal(){
+  ctrlBank.forEach(item=>{
+    (ctrlPlaced[item.sched]=ctrlPlaced[item.sched]||[]).push({...item,correct:true});
+  });
+  ctrlBank=[];
+  CTRL_SCHEDULES.forEach(sc=>(ctrlPlaced[sc]||[]).forEach(i=>{ i.correct=i.sched===sc; }));
+  ctrlChecked=true; stopTimer('ctrl'); ctrlRefresh(); toast('Answers revealed!');
+}
+
+function ctrlUpdateStats(){
+  const p = CTRL_SCHEDULES.reduce((s,sc)=>s+(ctrlPlaced[sc]||[]).length,0);
+  document.getElementById('ctrlPlaced').textContent = p;
+  document.getElementById('ctrlLeft').textContent = ctrlBank.length;
+}
+
+function ctrlSyncProgress(){
+  const total = CTRL_SCHEDULES.reduce((s,sc)=>s+(ctrlBothMode?CTRL_DATA[sc].length*2:CTRL_DATA[sc].length),0);
+  const p = CTRL_SCHEDULES.reduce((s,sc)=>s+(ctrlPlaced[sc]||[]).length,0);
+  document.getElementById('ctrlPFill').style.width = total?(p/total*100)+'%':'0%';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   UTILS
+═══════════════════════════════════════════════════════════ */
+function shuffle(a){const r=[...a];for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}return r;}
+function fmtTime(s){return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+let toastT;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>el.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>
